@@ -16,7 +16,7 @@ Open this folder in Godot 4.2 or later and run `scenes/levels/test_range.tscn` (
 
 ### Touch controls
 
-On Android/iOS, the on-screen left virtual stick moves the player. Dragging on the right side looks around. The right-side CAM, CROUCH and RUN hit areas invoke their corresponding actions. Camera switching currently toggles between FPS and TPS; shoulder swapping is available from keyboard/controller action map and will get a touch affordance in a later input customization pass.
+On Android/iOS, touch and drag on the left side creates a virtual stick centered at the initial touch point. Dragging on the right side looks around. The right-side CAM, SHOULDER, CROUCH and RUN buttons invoke their corresponding actions. Camera mode and shoulder switching share the same controller handlers as their keyboard actions.
 
 ## Project structure
 

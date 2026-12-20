@@ -16,10 +16,10 @@ func _build_range() -> void:
 	_add_box("North perimeter", Vector3(0, 2, -15), Vector3(24, 4, 0.3), concrete)
 	_add_box("South west", Vector3(-7, 2, 15), Vector3(10, 4, 0.3), concrete)
 	_add_box("South east", Vector3(7, 2, 15), Vector3(10, 4, 0.3), concrete)
-	# Partition walls with genuine 2.2 m door openings.
-	_add_box("Partition left", Vector3(-5.0, 1.8, -1.5), Vector3(5.0, 3.6, 0.3), concrete)
-	_add_box("Partition right", Vector3(5.0, 1.8, -1.5), Vector3(5.0, 3.6, 0.3), concrete)
-	_add_box("Door header", Vector3(0, 3.1, -1.5), Vector3(5.0, 1.0, 0.3), concrete)
+	# Partition walls leave a 2.2 m wide opening; the header starts above 2.6 m.
+	_add_box("Partition left", Vector3(-4.3, 1.8, -1.5), Vector3(6.4, 3.6, 0.3), concrete)
+	_add_box("Partition right", Vector3(4.3, 1.8, -1.5), Vector3(6.4, 3.6, 0.3), concrete)
+	_add_box("Door header", Vector3(0, 3.1, -1.5), Vector3(2.2, 1.0, 0.3), concrete)
 	_add_box("Interior west", Vector3(-4.0, 1.8, 6.0), Vector3(0.3, 3.6, 7.0), concrete)
 	_add_box("Interior east", Vector3(4.0, 1.8, 6.0), Vector3(0.3, 3.6, 7.0), concrete)
 	_add_box("Training barrier", Vector3(0, 0.55, -8.0), Vector3(5.0, 1.1, 0.35), hazard)
