@@ -1,0 +1,144 @@
+[gd_scene load_steps=21 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/rifle_controller.gd" id="1_controller"]
+[ext_resource type="Material" path="res://resources/materials/dark_metal.tres" id="2_metal"]
+[ext_resource type="Material" path="res://resources/materials/black_polymer.tres" id="3_polymer"]
+[ext_resource type="Material" path="res://resources/materials/olive_gear.tres" id="4_olive"]
+[ext_resource type="Material" path="res://resources/materials/muzzle_flash.tres" id="5_flash"]
+[ext_resource type="AudioStream" path="res://assets/audio/rifle_shot.wav" id="6_shot"]
+[ext_resource type="AudioStream" path="res://assets/audio/rifle_reload.wav" id="7_reload"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/attachments/red_dot_sight.tscn" id="8_optic"]
+
+[sub_resource type="BoxMesh" id="ReceiverMesh"]
+size = Vector3(0.19, 0.14, 0.42)
+[sub_resource type="BoxMesh" id="LowerReceiverMesh"]
+size = Vector3(0.17, 0.11, 0.25)
+[sub_resource type="BoxMesh" id="HandguardMesh"]
+size = Vector3(0.17, 0.12, 0.36)
+[sub_resource type="CylinderMesh" id="BarrelMesh"]
+top_radius = 0.023
+bottom_radius = 0.023
+height = 0.67
+radial_segments = 10
+[sub_resource type="CylinderMesh" id="MuzzleMesh"]
+top_radius = 0.04
+bottom_radius = 0.04
+height = 0.1
+radial_segments = 10
+[sub_resource type="BoxMesh" id="StockMesh"]
+size = Vector3(0.16, 0.14, 0.34)
+[sub_resource type="BoxMesh" id="StockPadMesh"]
+size = Vector3(0.18, 0.16, 0.05)
+[sub_resource type="BoxMesh" id="GripMesh"]
+size = Vector3(0.1, 0.17, 0.12)
+[sub_resource type="BoxMesh" id="MagazineMesh"]
+size = Vector3(0.13, 0.29, 0.15)
+[sub_resource type="BoxMesh" id="RailMesh"]
+size = Vector3(0.2, 0.025, 0.45)
+[sub_resource type="BoxMesh" id="SmallDetailMesh"]
+size = Vector3(0.045, 0.035, 0.08)
+[sub_resource type="SphereMesh" id="FlashMesh"]
+radius = 0.065
+height = 0.15
+radial_segments = 8
+rings = 4
+
+[node name="AssaultRifleViewModel" type="Node3D"]
+script = ExtResource("1_controller")
+
+[node name="Receiver" type="MeshInstance3D" parent="."]
+mesh = SubResource("ReceiverMesh")
+material_override = ExtResource("2_metal")
+[node name="LowerReceiver" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.095, 0.015)
+mesh = SubResource("LowerReceiverMesh")
+material_override = ExtResource("3_polymer")
+[node name="Handguard" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, -0.39)
+mesh = SubResource("HandguardMesh")
+material_override = ExtResource("3_polymer")
+[node name="Barrel" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, -0.83)
+rotation = Vector3(-1.570796, 0, 0)
+mesh = SubResource("BarrelMesh")
+material_override = ExtResource("2_metal")
+[node name="MuzzleDevice" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, -1.19)
+rotation = Vector3(-1.570796, 0, 0)
+mesh = SubResource("MuzzleMesh")
+material_override = ExtResource("2_metal")
+[node name="Stock" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.005, 0.34)
+mesh = SubResource("StockMesh")
+material_override = ExtResource("4_olive")
+[node name="StockPad" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.005, 0.535)
+mesh = SubResource("StockPadMesh")
+material_override = ExtResource("3_polymer")
+[node name="PistolGrip" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.155, 0.105)
+rotation = Vector3(0.18, 0, 0)
+mesh = SubResource("GripMesh")
+material_override = ExtResource("3_polymer")
+[node name="Magazine" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.255, -0.035)
+mesh = SubResource("MagazineMesh")
+material_override = ExtResource("4_olive")
+
+[node name="TopRail" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.095, -0.02)
+mesh = SubResource("RailMesh")
+material_override = ExtResource("2_metal")
+[node name="LeftRail" type="MeshInstance3D" parent="."]
+position = Vector3(-0.095, 0, -0.4)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("RailMesh")
+material_override = ExtResource("2_metal")
+[node name="RightRail" type="MeshInstance3D" parent="."]
+position = Vector3(0.095, 0, -0.4)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("RailMesh")
+material_override = ExtResource("2_metal")
+[node name="FrontSight" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.16, -0.59)
+scale = Vector3(0.8, 1.3, 0.8)
+mesh = SubResource("SmallDetailMesh")
+material_override = ExtResource("3_polymer")
+[node name="RearSight" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.15, 0.16)
+scale = Vector3(0.8, 1.4, 0.8)
+mesh = SubResource("SmallDetailMesh")
+material_override = ExtResource("3_polymer")
+
+[node name="OpticMount" type="Marker3D" parent="."]
+position = Vector3(0, 0.13, -0.055)
+[node name="RedDotOptic" parent="OpticMount" instance=ExtResource("8_optic")]
+
+[node name="MuzzleMount" type="Marker3D" parent="."]
+position = Vector3(0, 0, -1.24)
+[node name="LeftRailMount" type="Marker3D" parent="."]
+position = Vector3(-0.095, 0, -0.4)
+[node name="RightRailMount" type="Marker3D" parent="."]
+position = Vector3(0.095, 0, -0.4)
+[node name="UnderbarrelMount" type="Marker3D" parent="."]
+position = Vector3(0, -0.085, -0.4)
+
+[node name="MuzzleFlash" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, -1.27)
+mesh = SubResource("FlashMesh")
+material_override = ExtResource("5_flash")
+visible = false
+[node name="MuzzleLight" type="OmniLight3D" parent="."]
+position = Vector3(0, 0, -1.27)
+light_color = Color(1, 0.38, 0.08, 1)
+light_energy = 2.0
+omni_range = 2.4
+shadow_enabled = false
+visible = false
+
+[node name="ShotAudio" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6_shot")
+volume_db = -5.0
+[node name="ReloadAudio" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("7_reload")
+volume_db = -3.0

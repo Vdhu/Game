@@ -1,0 +1,101 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/player/nvg_device.gd" id="1_nvg_script"]
+[ext_resource type="Material" path="res://resources/materials/black_polymer.tres" id="2_polymer"]
+[ext_resource type="Material" path="res://resources/materials/dark_metal.tres" id="3_metal"]
+[ext_resource type="Material" path="res://resources/materials/lens_glass.tres" id="4_lens"]
+
+[sub_resource type="BoxMesh" id="BridgeMesh"]
+size = Vector3(0.24, 0.045, 0.045)
+[sub_resource type="CylinderMesh" id="TubeMesh"]
+top_radius = 0.047
+bottom_radius = 0.047
+height = 0.19
+radial_segments = 12
+[sub_resource type="CylinderMesh" id="LensRimMesh"]
+top_radius = 0.049
+bottom_radius = 0.049
+height = 0.026
+radial_segments = 12
+[sub_resource type="CylinderMesh" id="LensMesh"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.009
+radial_segments = 16
+[sub_resource type="CylinderMesh" id="EyecupMesh"]
+top_radius = 0.043
+bottom_radius = 0.043
+height = 0.05
+radial_segments = 12
+[sub_resource type="BoxMesh" id="HingeBlockMesh"]
+size = Vector3(0.075, 0.065, 0.075)
+
+[node name="DualTubeNVG" type="Node3D"]
+script = ExtResource("1_nvg_script")
+
+[node name="HelmetBracket" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0.015)
+mesh = SubResource("HingeBlockMesh")
+material_override = ExtResource("3_metal")
+
+[node name="Hinge" type="Node3D" parent="."]
+position = Vector3(0, 0, -0.025)
+rotation = Vector3(3.141593, 0, 0)
+
+[node name="CrossBridge" type="MeshInstance3D" parent="Hinge"]
+position = Vector3(0, -0.01, -0.055)
+mesh = SubResource("BridgeMesh")
+material_override = ExtResource("2_polymer")
+
+[node name="TubeLeft" type="MeshInstance3D" parent="Hinge"]
+position = Vector3(-0.073, -0.2, -0.05)
+rotation = Vector3(-1.570796, 0, 0)
+mesh = SubResource("TubeMesh")
+material_override = ExtResource("2_polymer")
+[node name="TubeRight" type="MeshInstance3D" parent="Hinge"]
+position = Vector3(0.073, -0.2, -0.05)
+rotation = Vector3(-1.570796, 0, 0)
+mesh = SubResource("TubeMesh")
+material_override = ExtResource("2_polymer")
+
+[node name="FrontRimLeft" type="MeshInstance3D" parent="Hinge"]
+position = Vector3(-0.073, -0.2, -0.135)
+rotation = Vector3(-1.570796, 0, 0)
+mesh = SubResource("LensRimMesh")
+material_override = ExtResource("3_metal")
+[node name="FrontRimRight" type="MeshInstance3D" parent="Hinge"]
+position = Vector3(0.073, -0.2, -0.135)
+rotation = Vector3(-1.570796, 0, 0)
+mesh = SubResource("LensRimMesh")
+material_override = ExtResource("3_metal")
+
+[node name="ObjectiveLensLeft" type="MeshInstance3D" parent="Hinge"]
+position = Vector3(-0.073, -0.2, -0.153)
+rotation = Vector3(-1.570796, 0, 0)
+mesh = SubResource("LensMesh")
+material_override = ExtResource("4_lens")
+[node name="ObjectiveLensRight" type="MeshInstance3D" parent="Hinge"]
+position = Vector3(0.073, -0.2, -0.153)
+rotation = Vector3(-1.570796, 0, 0)
+mesh = SubResource("LensMesh")
+material_override = ExtResource("4_lens")
+
+[node name="EyecupLeft" type="MeshInstance3D" parent="Hinge"]
+position = Vector3(-0.073, -0.2, 0.015)
+rotation = Vector3(-1.570796, 0, 0)
+mesh = SubResource("EyecupMesh")
+material_override = ExtResource("2_polymer")
+[node name="EyecupRight" type="MeshInstance3D" parent="Hinge"]
+position = Vector3(0.073, -0.2, 0.015)
+rotation = Vector3(-1.570796, 0, 0)
+mesh = SubResource("EyecupMesh")
+material_override = ExtResource("2_polymer")
+
+[node name="HingeCapLeft" type="MeshInstance3D" parent="Hinge"]
+position = Vector3(-0.13, 0, -0.035)
+mesh = SubResource("HingeBlockMesh")
+material_override = ExtResource("3_metal")
+[node name="HingeCapRight" type="MeshInstance3D" parent="Hinge"]
+position = Vector3(0.13, 0, -0.035)
+mesh = SubResource("HingeBlockMesh")
+material_override = ExtResource("3_metal")

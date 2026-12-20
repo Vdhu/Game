@@ -3,6 +3,10 @@ extends Control
 signal look_dragged(relative: Vector2)
 signal camera_toggle_requested
 signal shoulder_swap_requested
+signal ads_toggle_requested
+signal reload_requested
+signal nvg_toggle_requested
+signal fire_mode_toggle_requested
 
 static var _instance
 
@@ -20,15 +24,16 @@ static func get_move_vector() -> Vector2:
 
 func _ready() -> void:
 	_instance = self
+	set_process_input(true)
 	add_to_group("mobile_controls")
-	visible = enabled and (OS.has_feature("android") or OS.has_feature("ios"))
+	visible = enabled
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_process_input(visible)
 	queue_redraw()
 
 
 func _input(event: InputEvent) -> void:
-	if not visible or not enabled:
+	if not enabled:
 		return
 	if event is InputEventScreenTouch:
 		_handle_touch(event)
@@ -50,17 +55,27 @@ func _handle_touch(event: InputEventScreenTouch) -> void:
 			return
 
 		var action := _action_at(event.position)
-		if action == "toggle_camera":
-			camera_toggle_requested.emit()
-			_touch_roles[event.index] = "button"
-		elif action == "switch_shoulder":
-			shoulder_swap_requested.emit()
-			_touch_roles[event.index] = "button"
-		elif action != "":
-			_touch_roles[event.index] = "action:%s" % action
-			_press_touch_action(action)
-		else:
-			_touch_roles[event.index] = "look"
+		match action:
+			"toggle_camera":
+				camera_toggle_requested.emit()
+				_touch_roles[event.index] = "button"
+			"switch_shoulder":
+				shoulder_swap_requested.emit()
+				_touch_roles[event.index] = "button"
+			"ads", "reload", "toggle_nvg", "toggle_fire_mode":
+				var signal_name := {
+					"ads": "ads_toggle_requested",
+					"reload": "reload_requested",
+					"toggle_nvg": "nvg_toggle_requested",
+					"toggle_fire_mode": "fire_mode_toggle_requested",
+				}[action]
+				emit_signal(signal_name)
+				_touch_roles[event.index] = "button"
+			"fire", "crouch", "sprint":
+				_touch_roles[event.index] = "action:%s" % action
+				_press_touch_action(action)
+			_:
+				_touch_roles[event.index] = "look"
 		return
 
 	var role: String = _touch_roles.get(event.index, "")
@@ -98,22 +113,70 @@ func _release_touch_action(action: String) -> void:
 		_held_action_counts[action] = count - 1
 
 
+func _button_specs() -> Array[Dictionary]:
+	return [
+		{
+			"action": "toggle_camera",
+			"label": "CAM",
+			"center": Vector2(size.x * 0.88, size.y * 0.12),
+			"radius": 34.0
+		},
+		{
+			"action": "switch_shoulder",
+			"label": "SWAP",
+			"center": Vector2(size.x * 0.88, size.y * 0.27),
+			"radius": 34.0
+		},
+		{
+			"action": "crouch",
+			"label": "CROUCH",
+			"center": Vector2(size.x * 0.88, size.y * 0.42),
+			"radius": 34.0
+		},
+		{
+			"action": "sprint",
+			"label": "RUN",
+			"center": Vector2(size.x * 0.88, size.y * 0.57),
+			"radius": 34.0
+		},
+		{
+			"action": "ads",
+			"label": "ADS",
+			"center": Vector2(size.x * 0.68, size.y * 0.62),
+			"radius": 34.0
+		},
+		{
+			"action": "toggle_fire_mode",
+			"label": "MODE",
+			"center": Vector2(size.x * 0.68, size.y * 0.77),
+			"radius": 34.0
+		},
+		{
+			"action": "toggle_nvg",
+			"label": "NVG",
+			"center": Vector2(size.x * 0.68, size.y * 0.92),
+			"radius": 34.0
+		},
+		{
+			"action": "reload",
+			"label": "RLD",
+			"center": Vector2(size.x * 0.88, size.y * 0.71),
+			"radius": 34.0
+		},
+		{
+			"action": "fire",
+			"label": "FIRE",
+			"center": Vector2(size.x * 0.88, size.y * 0.87),
+			"radius": 48.0
+		},
+	]
+
+
 func _action_at(pos: Vector2) -> String:
-	var action_names := ["toggle_camera", "switch_shoulder", "crouch", "sprint"]
-	for i in range(action_names.size()):
-		var center := _button_center(i)
-		if pos.distance_to(center) <= _button_radius():
-			return action_names[i]
+	for button in _button_specs():
+		if pos.distance_to(button["center"]) <= button["radius"]:
+			return button["action"]
 	return ""
-
-
-func _button_center(index: int) -> Vector2:
-	var y_positions := [0.32, 0.48, 0.64, 0.80]
-	return Vector2(size.x * 0.88, size.y * y_positions[index])
-
-
-func _button_radius() -> float:
-	return 38.0
 
 
 func _draw() -> void:
@@ -123,17 +186,17 @@ func _draw() -> void:
 		draw_circle(_stick_origin, 58.0, Color(0.08, 0.10, 0.12, 0.38))
 		draw_arc(_stick_origin, 58.0, 0.0, TAU, 48, Color(0.8, 0.86, 0.9, 0.62), 2.0)
 		draw_circle(_stick_origin + _stick_vector * 36.0, 23.0, Color(0.72, 0.78, 0.82, 0.62))
-	var labels := ["CAM", "SHOULDER", "CROUCH", "RUN"]
-	for i in range(labels.size()):
-		var center := _button_center(i)
-		draw_circle(center, _button_radius(), Color(0.07, 0.09, 0.11, 0.52))
-		draw_arc(center, _button_radius(), 0.0, TAU, 32, Color(0.82, 0.86, 0.89, 0.72), 2.0)
+	for button in _button_specs():
+		var center: Vector2 = button["center"]
+		var radius: float = button["radius"]
+		draw_circle(center, radius, Color(0.045, 0.065, 0.07, 0.47))
+		draw_arc(center, radius, 0.0, TAU, 32, Color(0.77, 0.85, 0.84, 0.68), 2.0)
 		draw_string(
 			ThemeDB.fallback_font,
-			center + Vector2(-38, 4),
-			labels[i],
+			center + Vector2(-radius, 4),
+			button["label"],
 			HORIZONTAL_ALIGNMENT_CENTER,
-			76,
-			9,
-			Color.WHITE
+			radius * 2.0,
+			10,
+			Color(0.94, 0.97, 0.94, 0.92)
 		)

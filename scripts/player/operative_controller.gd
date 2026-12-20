@@ -22,6 +22,8 @@ var crouched_height := 1.45
 @onready var pitch_pivot: Node3D = $YawPivot/PitchPivot
 @onready var camera_fps: Camera3D = $YawPivot/PitchPivot/FPSCamera
 @onready var camera_tps: Camera3D = $YawPivot/PitchPivot/TPSArm/TPSCamera
+@onready var fps_arms: Node3D = $YawPivot/PitchPivot/FPSCamera/FPSArms
+@onready var fps_weapon: Node3D = $YawPivot/PitchPivot/FPSCamera/RifleViewModel
 @onready var tps_arm: SpringArm3D = $YawPivot/PitchPivot/TPSArm
 @onready var body_visual: Node3D = $BodyVisual
 @onready var collision_shape: CollisionShape3D = $CollisionShape3D
@@ -32,6 +34,7 @@ var crouched_height := 1.45
 
 
 func _ready() -> void:
+	add_to_group("player")
 	is_mobile = is_mobile or OS.has_feature("android") or OS.has_feature("ios")
 	if not is_mobile:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -47,9 +50,17 @@ func _connect_mobile_controls() -> void:
 			and node.has_signal("camera_toggle_requested")
 			and node.has_signal("shoulder_swap_requested")
 		):
-			node.connect("look_dragged", Callable(self, "_on_mobile_look"))
-			node.connect("camera_toggle_requested", Callable(self, "_toggle_camera"))
-			node.connect("shoulder_swap_requested", Callable(self, "_switch_shoulder"))
+			var look_handler := Callable(self, "_on_mobile_look")
+			var camera_handler := Callable(self, "_toggle_camera")
+			var shoulder_handler := Callable(self, "_switch_shoulder")
+			if not node.look_dragged.is_connected(look_handler):
+				node.look_dragged.connect(look_handler)
+			if not node.camera_toggle_requested.is_connected(camera_handler):
+				node.camera_toggle_requested.connect(camera_handler)
+			if not node.shoulder_swap_requested.is_connected(shoulder_handler):
+				node.shoulder_swap_requested.connect(shoulder_handler)
+			if not node.look_dragged.is_connected(Callable(self, "_on_mobile_look")):
+				node.look_dragged.connect(Callable(self, "_on_mobile_look"))
 			return
 
 
@@ -102,8 +113,9 @@ func _physics_process(delta: float) -> void:
 	)
 
 	var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-	if is_mobile:
-		input_vector = MobileControls.get_move_vector()
+	var touch_vector := MobileControls.get_move_vector()
+	if is_mobile or touch_vector != Vector2.ZERO:
+		input_vector = touch_vector
 	var camera_basis := yaw_pivot.global_transform.basis
 	var direction := (camera_basis * Vector3(input_vector.x, 0.0, input_vector.y)).normalized()
 	var speed := (
@@ -161,6 +173,8 @@ func _update_stance(delta: float) -> void:
 func _update_cameras() -> void:
 	camera_fps.current = camera_mode == 0
 	camera_tps.current = camera_mode == 1
+	fps_arms.visible = camera_mode == 0
+	fps_weapon.visible = camera_mode == 0
 	tps_arm.position.x = 0.85 * shoulder_side
 
 

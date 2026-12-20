@@ -1,4 +1,4 @@
-[gd_scene load_steps=27 format=3]
+[gd_scene load_steps=32 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/operative_controller.gd" id="1_controller"]
 [ext_resource type="Script" path="res://scripts/player/r6_character.gd" id="2_character"]
@@ -8,6 +8,9 @@
 [ext_resource type="Material" path="res://resources/materials/skin.tres" id="6_skin"]
 [ext_resource type="Material" path="res://resources/materials/lens_glass.tres" id="7_lens"]
 [ext_resource type="Material" path="res://resources/materials/olive_gear.tres" id="8_pouch"]
+[ext_resource type="PackedScene" path="res://scenes/equipment/dual_tube_nvg.tscn" id="9_nvg"]
+[ext_resource type="PackedScene" path="res://scenes/actors/fps_arms.tscn" id="10_fps_arms"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/rifle.tscn" id="11_rifle"]
 
 [sub_resource type="CapsuleShape3D" id="Capsule_player"]
 radius = 0.32
@@ -20,16 +23,20 @@ size = Vector3(0.7, 0.78, 0.34)
 size = Vector3(0.24, 0.72, 0.26)
 [sub_resource type="BoxMesh" id="LegMesh"]
 size = Vector3(0.31, 0.68, 0.3)
-[sub_resource type="BoxMesh" id="VestMesh"]
-size = Vector3(0.67, 0.72, 0.28)
+[sub_resource type="BoxMesh" id="CarrierPanelMesh"]
+size = Vector3(0.64, 0.68, 0.06)
 [sub_resource type="BoxMesh" id="ChestPlateMesh"]
-size = Vector3(0.54, 0.44, 0.075)
+size = Vector3(0.5, 0.44, 0.055)
+[sub_resource type="BoxMesh" id="CummerbundMesh"]
+size = Vector3(0.12, 0.56, 0.3)
+[sub_resource type="BoxMesh" id="ShoulderPadMesh"]
+size = Vector3(0.28, 0.14, 0.28)
 [sub_resource type="BoxMesh" id="HelmetMesh"]
-size = Vector3(0.5, 0.24, 0.5)
+size = Vector3(0.46, 0.2, 0.4)
 [sub_resource type="BoxMesh" id="PouchMesh"]
-size = Vector3(0.18, 0.22, 0.16)
+size = Vector3(0.15, 0.17, 0.105)
 [sub_resource type="BoxMesh" id="StrapMesh"]
-size = Vector3(0.075, 0.68, 0.035)
+size = Vector3(0.06, 0.64, 0.03)
 [sub_resource type="BoxMesh" id="HandMesh"]
 size = Vector3(0.27, 0.2, 0.28)
 [sub_resource type="BoxMesh" id="BootMesh"]
@@ -43,7 +50,7 @@ size = Vector3(0.46, 0.62, 0.2)
 [sub_resource type="BoxMesh" id="GoggleMesh"]
 size = Vector3(0.34, 0.1, 0.08)
 [sub_resource type="BoxMesh" id="WideStrapMesh"]
-size = Vector3(0.48, 0.08, 0.035)
+size = Vector3(0.58, 0.09, 0.035)
 [sub_resource type="BoxMesh" id="SoleMesh"]
 size = Vector3(0.31, 0.055, 0.43)
 
@@ -62,30 +69,44 @@ script = ExtResource("2_character")
 position = Vector3(0, -0.15, 0)
 mesh = SubResource("TorsoMesh")
 material_override = ExtResource("3_fabric")
-[node name="Vest" type="MeshInstance3D" parent="BodyVisual"]
-position = Vector3(0, -0.14, -0.19)
-mesh = SubResource("VestMesh")
+[node name="CarrierFront" type="MeshInstance3D" parent="BodyVisual"]
+position = Vector3(0, -0.14, -0.18)
+mesh = SubResource("CarrierPanelMesh")
 material_override = ExtResource("4_armor")
-[node name="ChestPlate" type="MeshInstance3D" parent="BodyVisual"]
-position = Vector3(0, -0.11, -0.36)
+[node name="CarrierBack" type="MeshInstance3D" parent="BodyVisual"]
+position = Vector3(0, -0.14, 0.18)
+mesh = SubResource("CarrierPanelMesh")
+material_override = ExtResource("4_armor")
+[node name="PlateFront" type="MeshInstance3D" parent="BodyVisual"]
+position = Vector3(0, -0.1, -0.23)
 mesh = SubResource("ChestPlateMesh")
 material_override = ExtResource("5_polymer")
+[node name="PlateRear" type="MeshInstance3D" parent="BodyVisual"]
+position = Vector3(0, -0.1, 0.23)
+mesh = SubResource("ChestPlateMesh")
+material_override = ExtResource("5_polymer")
+[node name="CummerbundLeft" type="MeshInstance3D" parent="BodyVisual"]
+position = Vector3(-0.32, -0.14, 0)
+mesh = SubResource("CummerbundMesh")
+material_override = ExtResource("4_armor")
+[node name="CummerbundRight" type="MeshInstance3D" parent="BodyVisual"]
+position = Vector3(0.32, -0.14, 0)
+mesh = SubResource("CummerbundMesh")
+material_override = ExtResource("4_armor")
 [node name="ShoulderPadLeft" type="MeshInstance3D" parent="BodyVisual"]
-position = Vector3(-0.43, 0.11, -0.11)
-scale = Vector3(0.55, 0.28, 0.8)
-mesh = SubResource("VestMesh")
+position = Vector3(-0.43, 0.1, -0.015)
+mesh = SubResource("ShoulderPadMesh")
 material_override = ExtResource("4_armor")
 [node name="ShoulderPadRight" type="MeshInstance3D" parent="BodyVisual"]
-position = Vector3(0.43, 0.11, -0.11)
-scale = Vector3(0.55, 0.28, 0.8)
-mesh = SubResource("VestMesh")
+position = Vector3(0.43, 0.1, -0.015)
+mesh = SubResource("ShoulderPadMesh")
 material_override = ExtResource("4_armor")
 [node name="ChestWebbingLeft" type="MeshInstance3D" parent="BodyVisual"]
-position = Vector3(-0.22, -0.12, -0.42)
+position = Vector3(-0.22, -0.12, -0.32)
 mesh = SubResource("StrapMesh")
 material_override = ExtResource("5_polymer")
 [node name="ChestWebbingRight" type="MeshInstance3D" parent="BodyVisual"]
-position = Vector3(0.22, -0.12, -0.42)
+position = Vector3(0.22, -0.12, -0.32)
 mesh = SubResource("StrapMesh")
 material_override = ExtResource("5_polymer")
 [node name="WaistBelt" type="MeshInstance3D" parent="BodyVisual"]
@@ -93,16 +114,16 @@ position = Vector3(0, -0.54, -0.2)
 mesh = SubResource("WideStrapMesh")
 material_override = ExtResource("5_polymer")
 [node name="FrontPouchLeft" type="MeshInstance3D" parent="BodyVisual"]
-position = Vector3(-0.23, -0.29, -0.37)
+position = Vector3(-0.23, -0.29, -0.31)
 mesh = SubResource("PouchMesh")
 material_override = ExtResource("8_pouch")
 [node name="FrontPouchCenter" type="MeshInstance3D" parent="BodyVisual"]
-position = Vector3(0, -0.31, -0.37)
+position = Vector3(0, -0.31, -0.31)
 scale = Vector3(1.05, 1, 0.85)
 mesh = SubResource("PouchMesh")
 material_override = ExtResource("8_pouch")
 [node name="FrontPouchRight" type="MeshInstance3D" parent="BodyVisual"]
-position = Vector3(0.23, -0.29, -0.37)
+position = Vector3(0.23, -0.29, -0.31)
 mesh = SubResource("PouchMesh")
 material_override = ExtResource("8_pouch")
 [node name="BeltPouchLeft" type="MeshInstance3D" parent="BodyVisual"]
@@ -174,21 +195,8 @@ position = Vector3(0.24, 0.49, 0)
 mesh = SubResource("SmallMesh")
 scale = Vector3(0.7, 1.5, 1.5)
 material_override = ExtResource("5_polymer")
-[node name="NVGMount" type="MeshInstance3D" parent="BodyVisual"]
-position = Vector3(0, 0.67, -0.27)
-mesh = SubResource("SmallMesh")
-scale = Vector3(1.1, 0.9, 0.8)
-material_override = ExtResource("5_polymer")
-[node name="NVGLeft" type="MeshInstance3D" parent="BodyVisual"]
-position = Vector3(-0.09, 0.82, -0.31)
-mesh = SubResource("SmallMesh")
-scale = Vector3(0.65, 1.5, 0.8)
-material_override = ExtResource("7_lens")
-[node name="NVGRight" type="MeshInstance3D" parent="BodyVisual"]
-position = Vector3(0.09, 0.82, -0.31)
-mesh = SubResource("SmallMesh")
-scale = Vector3(0.65, 1.5, 0.8)
-material_override = ExtResource("7_lens")
+[node name="NVGDevice" parent="BodyVisual" instance=ExtResource("9_nvg")]
+position = Vector3(0, 0.72, -0.17)
 [node name="Goggles" type="MeshInstance3D" parent="BodyVisual"]
 position = Vector3(0, 0.52, -0.226)
 mesh = SubResource("GoggleMesh")
@@ -251,6 +259,9 @@ position = Vector3(0, 1.8, 0)
 [node name="FPSCamera" type="Camera3D" parent="YawPivot/PitchPivot"]
 position = Vector3(0, 0.05, 0)
 fov = 78.0
+[node name="FPSArms" parent="YawPivot/PitchPivot/FPSCamera" instance=ExtResource("10_fps_arms")]
+[node name="RifleViewModel" parent="YawPivot/PitchPivot/FPSCamera" instance=ExtResource("11_rifle")]
+position = Vector3(0.28, -0.24, -0.72)
 [node name="TPSArm" type="SpringArm3D" parent="YawPivot/PitchPivot"]
 position = Vector3(0, 0.1, 0)
 rotation = Vector3(0, 3.141593, 0)

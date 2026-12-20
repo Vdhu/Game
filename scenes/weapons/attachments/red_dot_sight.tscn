@@ -1,0 +1,40 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/black_polymer.tres" id="1_polymer"]
+[ext_resource type="Material" path="res://resources/materials/lens_glass.tres" id="2_lens"]
+[ext_resource type="Material" path="res://resources/materials/red_dot_emitter.tres" id="3_emitter"]
+
+[sub_resource type="BoxMesh" id="OpticBaseMesh"]
+size = Vector3(0.11, 0.035, 0.13)
+[sub_resource type="BoxMesh" id="OpticHousingMesh"]
+size = Vector3(0.075, 0.095, 0.07)
+[sub_resource type="SphereMesh" id="EmitterMesh"]
+radius = 0.012
+height = 0.024
+radial_segments = 8
+rings = 4
+
+[node name="RedDotSight" type="Node3D"]
+[node name="RailClamp" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.02, 0)
+mesh = SubResource("OpticBaseMesh")
+material_override = ExtResource("1_polymer")
+[node name="OpticHousing" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.04, -0.005)
+mesh = SubResource("OpticHousingMesh")
+material_override = ExtResource("1_polymer")
+[node name="FrontLens" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.04, -0.044)
+scale = Vector3(0.7, 0.7, 0.12)
+mesh = SubResource("OpticHousingMesh")
+material_override = ExtResource("2_lens")
+[node name="RearLens" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.04, 0.044)
+scale = Vector3(0.7, 0.7, 0.12)
+mesh = SubResource("OpticHousingMesh")
+material_override = ExtResource("2_lens")
+[node name="EmitterDot" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.04, -0.015)
+scale = Vector3(0.12, 0.12, 0.12)
+mesh = SubResource("EmitterMesh")
+material_override = ExtResource("3_emitter")

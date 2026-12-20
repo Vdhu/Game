@@ -6,6 +6,24 @@ const POUCH_CANVAS := preload("res://resources/materials/olive_gear.tres")
 const POLYMER := preload("res://resources/materials/black_polymer.tres")
 const SKIN := preload("res://resources/materials/skin.tres")
 const LENS := preload("res://resources/materials/lens_glass.tres")
+const MATERIAL_BY_PART := {
+	"Head": SKIN,
+	"Torso": FABRIC,
+	"LeftArm": FABRIC,
+	"RightArm": FABRIC,
+	"LeftLeg": FABRIC,
+	"RightLeg": FABRIC,
+	"PlateFront": POLYMER,
+	"PlateRear": POLYMER,
+	"CarrierFront": ARMOR,
+	"CarrierBack": ARMOR,
+	"CummerbundLeft": ARMOR,
+	"CummerbundRight": ARMOR,
+	"ShoulderPadLeft": ARMOR,
+	"ShoulderPadRight": ARMOR,
+	"Backpack": POUCH_CANVAS,
+	"Goggles": LENS,
+}
 
 
 func _ready() -> void:
@@ -16,18 +34,14 @@ func _ready() -> void:
 
 
 func _material_for(part_name: String) -> Material:
-	if part_name == "Head":
-		return SKIN
-	if part_name in ["Torso", "LeftArm", "RightArm", "LeftLeg", "RightLeg"]:
-		return FABRIC
+	if MATERIAL_BY_PART.has(part_name):
+		return MATERIAL_BY_PART[part_name]
 	if (
 		part_name.begins_with("FrontPouch")
 		or part_name.begins_with("BeltPouch")
 		or part_name.begins_with("SidePouch")
 	):
 		return POUCH_CANVAS
-	if part_name in ["Vest", "ChestPlate", "Backpack", "ShoulderPadLeft", "ShoulderPadRight"]:
-		return ARMOR if part_name != "ChestPlate" else POLYMER
-	if part_name == "Goggles" or part_name.begins_with("NVG") and part_name != "NVGMount":
+	if part_name.begins_with("NVG") and part_name != "NVGMount":
 		return LENS
 	return POLYMER

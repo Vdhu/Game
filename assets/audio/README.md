@@ -1,1 +1,1 @@
-Audio source files and imported audio resources belong here. No placeholder audio is included.
+Generated, compact WAV sound effects for the FPS rifle are stored here. Current files are `rifle_shot.wav` and `rifle_reload.wav`.
