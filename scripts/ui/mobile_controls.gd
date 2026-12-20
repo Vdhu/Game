@@ -64,7 +64,7 @@ func _handle_touch(event: InputEventScreenTouch) -> void:
 				shoulder_swap_requested.emit()
 				_touch_roles[event.index] = "button"
 			"ads", "reload", "toggle_nvg", "toggle_fire_mode", "switch_weapon":
-				var signal_name := {
+				var signal_name: String = {
 					"ads": "ads_toggle_requested",
 					"reload": "reload_requested",
 					"toggle_nvg": "nvg_toggle_requested",
