@@ -1,0 +1,62 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/actors/mission_npc.gd" id="1_npc_script"]
+[ext_resource type="Material" path="res://resources/materials/tactical_fabric.tres" id="2_fabric"]
+[ext_resource type="Material" path="res://resources/materials/skin.tres" id="3_skin"]
+[ext_resource type="Material" path="res://resources/materials/black_polymer.tres" id="4_polymer"]
+
+[sub_resource type="CapsuleShape3D" id="NPCShape"]
+radius = 0.28
+height = 1.85
+[sub_resource type="BoxMesh" id="TorsoMesh"]
+size = Vector3(0.52, 0.65, 0.3)
+[sub_resource type="BoxMesh" id="HeadMesh"]
+size = Vector3(0.3, 0.32, 0.3)
+[sub_resource type="BoxMesh" id="ArmMesh"]
+size = Vector3(0.17, 0.61, 0.19)
+[sub_resource type="BoxMesh" id="LegMesh"]
+size = Vector3(0.2, 0.62, 0.22)
+[sub_resource type="BoxMesh" id="WeaponMesh"]
+size = Vector3(0.09, 0.09, 0.52)
+
+[node name="MissionNPC" type="CharacterBody3D"]
+script = ExtResource("1_npc_script")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.94, 0)
+shape = SubResource("NPCShape")
+
+[node name="Torso" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.0, 0)
+mesh = SubResource("TorsoMesh")
+material_override = ExtResource("2_fabric")
+[node name="Head" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.52, 0)
+mesh = SubResource("HeadMesh")
+material_override = ExtResource("3_skin")
+[node name="ArmLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-0.33, 0.92, 0)
+mesh = SubResource("ArmMesh")
+material_override = ExtResource("2_fabric")
+[node name="ArmRight" type="MeshInstance3D" parent="."]
+position = Vector3(0.33, 0.92, 0)
+mesh = SubResource("ArmMesh")
+material_override = ExtResource("2_fabric")
+[node name="LegLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-0.13, 0.35, 0)
+mesh = SubResource("LegMesh")
+material_override = ExtResource("2_fabric")
+[node name="LegRight" type="MeshInstance3D" parent="."]
+position = Vector3(0.13, 0.35, 0)
+mesh = SubResource("LegMesh")
+material_override = ExtResource("2_fabric")
+[node name="WeaponProp" type="MeshInstance3D" parent="."]
+position = Vector3(0.28, 0.92, -0.24)
+mesh = SubResource("WeaponMesh")
+material_override = ExtResource("4_polymer")
+[node name="ActorLabel" type="Label3D" parent="."]
+position = Vector3(0, 2.15, 0)
+pixel_size = 0.004
+font_size = 30
+outline_size = 5
+billboard = 1

@@ -313,6 +313,8 @@ func _perform_hitscan() -> void:
 		return
 	var target: Object = hit.get("collider")
 	hit_registered.emit(target, hit.get("position"), direction)
+	if target and target.has_method("apply_damage"):
+		target.call("apply_damage", 25.0)
 
 
 func _find_player_body() -> CharacterBody3D:

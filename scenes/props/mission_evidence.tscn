@@ -1,0 +1,31 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/props/mission_evidence.gd" id="1_evidence"]
+[ext_resource type="Material" path="res://resources/materials/black_polymer.tres" id="2_polymer"]
+[ext_resource type="Material" path="res://resources/materials/m4_flat_dark_earth.tres" id="3_case"]
+
+[sub_resource type="BoxShape3D" id="EvidenceShape"]
+size = Vector3(0.24, 0.055, 0.16)
+[sub_resource type="BoxMesh" id="EvidenceMesh"]
+size = Vector3(0.24, 0.055, 0.16)
+
+[node name="MissionEvidence" type="StaticBody3D"]
+script = ExtResource("1_evidence")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("EvidenceShape")
+
+[node name="PhoneCase" type="MeshInstance3D" parent="."]
+mesh = SubResource("EvidenceMesh")
+material_override = ExtResource("3_case")
+[node name="Screen" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.03, -0.005)
+scale = Vector3(0.76, 0.15, 0.75)
+mesh = SubResource("EvidenceMesh")
+material_override = ExtResource("2_polymer")
+[node name="Label" type="Label3D" parent="."]
+position = Vector3(0, 0.12, 0)
+text = "EVIDENCE"
+pixel_size = 0.003
+font_size = 28
+billboard = 1

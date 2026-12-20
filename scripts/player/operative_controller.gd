@@ -5,9 +5,13 @@ const MobileControls = preload("res://scripts/ui/mobile_controls.gd")
 @export var walk_speed := 3.2
 @export var sprint_speed := 5.8
 @export var crouch_speed := 1.7
+@export var slow_walk_speed := 1.35
 @export var acceleration := 18.0
 @export var mouse_sensitivity := 0.0025
+@export_range(0.0, 1.0) var camera_motion_scale := 0.45
 @export var is_mobile := false
+@export var lean_distance := 0.24
+@export var lean_check_margin := 0.07
 
 var camera_mode := 0
 var shoulder_side := 1.0
@@ -23,6 +27,9 @@ var _left_glove_home := Vector3.ZERO
 var _right_glove_home := Vector3.ZERO
 var _recoil_restore_pitch := 0.0
 var _recoil_restore_yaw := 0.0
+var _interaction_cooldown := 0.0
+var _interaction_update_time := 0.0
+var _landing_bob := 0.0
 
 @onready var yaw_pivot: Node3D = $YawPivot
 @onready var pitch_pivot: Node3D = $YawPivot/PitchPivot
@@ -67,12 +74,18 @@ func _connect_mobile_controls() -> void:
 			var look_handler := Callable(self, "_on_mobile_look")
 			var camera_handler := Callable(self, "_toggle_camera")
 			var shoulder_handler := Callable(self, "_switch_shoulder")
+			var interact_handler := Callable(self, "_interact")
 			if not node.is_connected("look_dragged", look_handler):
 				node.connect("look_dragged", look_handler)
 			if not node.is_connected("camera_toggle_requested", camera_handler):
 				node.connect("camera_toggle_requested", camera_handler)
 			if not node.is_connected("shoulder_swap_requested", shoulder_handler):
 				node.connect("shoulder_swap_requested", shoulder_handler)
+			if (
+				node.has_signal("interaction_requested")
+				and not node.is_connected("interaction_requested", interact_handler)
+			):
+				node.connect("interaction_requested", interact_handler)
 			return
 
 
@@ -83,6 +96,53 @@ func _input(event: InputEvent) -> void:
 		_toggle_camera()
 	elif event.is_action_pressed("switch_shoulder"):
 		_switch_shoulder()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("interact"):
+		_interact()
+
+
+func _interact() -> void:
+	if _interaction_cooldown > 0.0:
+		return
+	_interaction_cooldown = 0.24
+	var target := _get_focused_interactable()
+	if target:
+		target.call("interact", self)
+	_update_interaction_prompt()
+
+
+func _get_focused_interactable() -> Node:
+	var camera := get_viewport().get_camera_3d()
+	if not camera:
+		return null
+	var origin := camera.global_position
+	var query := PhysicsRayQueryParameters3D.create(
+		origin, origin + -camera.global_transform.basis.z * 3.6
+	)
+	query.collision_mask = collision_mask
+	query.collide_with_areas = true
+	query.collide_with_bodies = true
+	query.exclude = [get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return null
+	var node := hit.get("collider") as Node
+	while node and node != self:
+		if node.has_method("interact") and node.has_method("get_interaction_prompt"):
+			return node
+		node = node.get_parent()
+	return null
+
+
+func _update_interaction_prompt() -> void:
+	var text := ""
+	var target := _get_focused_interactable()
+	if target:
+		text = str(target.call("get_interaction_prompt"))
+	for hud in get_tree().get_nodes_in_group("mission_hud"):
+		hud.call("set_interaction_prompt", text)
 
 
 func _on_mobile_look(relative: Vector2) -> void:
@@ -119,7 +179,25 @@ func apply_weapon_recoil(pitch_kick: float, yaw_kick: float) -> void:
 	pitch_pivot.rotation.x = pitch
 
 
+func _limit_lean_target(target: float) -> float:
+	if is_zero_approx(target):
+		return 0.0
+	var distance := lean_distance * absf(target)
+	var side := -signf(target)
+	var origin := yaw_pivot.global_position
+	var destination := origin + yaw_pivot.global_transform.basis.x * side * distance
+	var query := PhysicsRayQueryParameters3D.create(origin, destination)
+	query.collision_mask = collision_mask
+	query.exclude = [get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return target
+	var clear_distance := maxf(0.0, origin.distance_to(hit.position) - lean_check_margin)
+	return target * clampf(clear_distance / distance, 0.0, 1.0)
+
+
 func _physics_process(delta: float) -> void:
+	_interaction_cooldown = maxf(0.0, _interaction_cooldown - delta)
 	var pitch_restore := (
 		signf(_recoil_restore_pitch) * minf(absf(_recoil_restore_pitch), delta * 0.24)
 	)
@@ -142,7 +220,11 @@ func _physics_process(delta: float) -> void:
 		lean_target = 1.0
 	elif Input.is_action_pressed("lean_right"):
 		lean_target = -1.0
+	lean_target = _limit_lean_target(lean_target)
 	lean_amount = move_toward(lean_amount, lean_target, delta * 4.0)
+	pitch_pivot.position.x = lerpf(
+		pitch_pivot.position.x, -lean_amount * lean_distance, delta * 8.0
+	)
 	pitch_pivot.rotation.z = lerpf(
 		pitch_pivot.rotation.z, deg_to_rad(lean_amount * 12.0), delta * 8.0
 	)
@@ -153,25 +235,35 @@ func _physics_process(delta: float) -> void:
 		input_vector = touch_vector
 	var camera_basis := yaw_pivot.global_transform.basis
 	var direction := (camera_basis * Vector3(input_vector.x, 0.0, input_vector.y)).normalized()
+	var is_sprinting := Input.is_action_pressed("sprint") and input_vector.y < 0.0
 	var speed := (
 		crouch_speed
 		if is_crouched
 		else (
 			sprint_speed
-			if Input.is_action_pressed("sprint") and input_vector.y < 0.0
-			else walk_speed
+			if is_sprinting
+			else slow_walk_speed if Input.is_action_pressed("slow_walk") else walk_speed
 		)
 	)
 	var desired := direction * speed
-	velocity.x = move_toward(velocity.x, desired.x, acceleration * delta)
-	velocity.z = move_toward(velocity.z, desired.z, acceleration * delta)
-	if not is_on_floor():
+	var rate := acceleration * (1.4 if desired.length() < 0.01 else 1.0)
+	velocity.x = move_toward(velocity.x, desired.x, rate * delta)
+	velocity.z = move_toward(velocity.z, desired.z, rate * delta)
+	var was_on_floor := is_on_floor()
+	if not was_on_floor:
 		velocity.y -= 9.8 * delta
 	else:
 		velocity.y = -0.05
 	_update_stance(delta)
 	move_and_slide()
+	if not was_on_floor and is_on_floor():
+		_landing_bob = 0.035
+	_landing_bob = move_toward(_landing_bob, 0.0, delta * 0.18)
 	_update_pose(input_vector, delta)
+	_interaction_update_time -= delta
+	if _interaction_update_time <= 0.0:
+		_interaction_update_time = 0.16
+		_update_interaction_prompt()
 
 
 func _has_clearance_for(target_height: float) -> bool:
@@ -246,9 +338,15 @@ func _update_pose(_input_vector: Vector2, delta: float) -> void:
 		body_visual.rotation.y = lerp_angle(
 			body_visual.rotation.y, atan2(-move_dir.x, -move_dir.z), delta * 9.0
 		)
-	var gait := (
-		float(Time.get_ticks_msec()) * (0.007 if Input.is_action_pressed("sprint") else 0.0045)
+	body_visual.rotation.z = lerpf(
+		body_visual.rotation.z, deg_to_rad(lean_amount * 8.0), delta * 7.0
 	)
+	var sprinting := Input.is_action_pressed("sprint")
+	var gait := float(Time.get_ticks_msec()) * (0.007 if sprinting else 0.0045)
+	var speed_ratio := clampf(Vector2(velocity.x, velocity.z).length() / sprint_speed, 0.0, 1.0)
+	var bob_strength := camera_motion_scale * speed_ratio * (1.6 if sprinting else 1.0)
+	var target_bob := sin(gait * 2.0) * 0.018 * bob_strength + _landing_bob
+	pitch_pivot.position.y = move_toward(pitch_pivot.position.y, target_bob, delta * 2.5)
 	var swing := sin(gait) * (0.52 if moving else 0.0)
 	var holding_weapon := camera_mode == 1
 	if holding_weapon:

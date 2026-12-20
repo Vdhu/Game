@@ -1,10 +1,10 @@
 # BREACH: ZERO HOUR
 
-Native Godot 4.x tactical action project targeting Android (mobile renderer compatibility profile). The current visual prototype includes a collision-backed abandoned-building interior with textured tile and concrete surfaces, reusable security doors and furniture props, a detailed modular block-built R6 operative, mouse/keyboard locomotion, FPS/TPS cameras, and an Android touch-control overlay.
+Native Godot 4.x tactical action project targeting Android (mobile renderer compatibility profile). The current build now launches a small, playable “Last Call” residential-block mission with collision-backed rooms, interactable doors, suspect/civilian states, recoverable evidence, scoring, and local mission progress.
 
 ## Open and run
 
-Open this folder in Godot 4.2 or later and run `scenes/levels/test_range.tscn` (also configured as the project main scene). The project uses the GL Compatibility renderer for broader mobile device support.
+Open this folder in Godot 4.2 or later and run the project (main scene: `scenes/levels/last_call_mission.tscn`; the lower-level `scenes/levels/test_range.tscn` remains available). The project uses the GL Compatibility renderer for broader mobile device support.
 
 ### Desktop controls
 
@@ -17,10 +17,13 @@ Open this folder in Godot 4.2 or later and run `scenes/levels/test_range.tscn` (
 - Right mouse: toggle ADS; R: reload; B: switch AUTO/SEMI
 - N: toggle night-vision image and flip the helmet device down/up
 - 2: switch AK-74M / M4A1; I: inspect the active weapon
+- F: interact with the currently targeted door, NPC or evidence; Ctrl: slow-walk; Q / E: lean left / right
+
+The main scene is the playable vertical-slice mission “Last Call”: inspect and open three doors, restrain the suspect or stop the threat, secure the resident, recover the phone evidence, and receive a score report. Mission completion and the best score are stored locally in `user://breach_zero_hour.cfg`. On touch devices, use the `USE`, `SLOW`, and `LEAN L / LEAN R` controls.
 
 ### Touch controls
 
-On Android/iOS, touch and drag on the left side creates a virtual stick centered at the initial touch point. Dragging on the right side looks around. The right-side CAM, SHOULDER, CROUCH, RUN, WEAP, ADS, MODE, NVG, RLD and FIRE controls are wired to camera, player, weapon and vision actions. Hold FIRE for automatic shots; tap it for semi-auto fire.
+On Android/iOS, touch and drag on the left side creates a virtual stick centered at the initial touch point. Dragging on the right side looks around. The right-side CAM, SHOULDER, CROUCH, RUN, LEAN L, LEAN R, SLOW, USE, WEAP, ADS, MODE, NVG, RLD and FIRE controls are wired to camera, movement, interaction, weapon and vision actions. Hold FIRE for automatic shots; tap it for semi-auto fire.
 
 ## Project structure
 

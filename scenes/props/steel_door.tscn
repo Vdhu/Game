@@ -1,14 +1,15 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Material" path="res://resources/materials/dark_metal.tres" id="1_metal"]
 [ext_resource type="Material" path="res://resources/materials/black_polymer.tres" id="2_polymer"]
+[ext_resource type="Script" path="res://scripts/props/interactive_door.gd" id="3_door_script"]
 
 [sub_resource type="BoxShape3D" id="DoorShape"]
-size = Vector3(1.06, 2.32, 0.1)
+size = Vector3(2.0, 2.32, 0.1)
 [sub_resource type="BoxMesh" id="DoorMesh"]
-size = Vector3(1.06, 2.32, 0.1)
+size = Vector3(2.0, 2.32, 0.1)
 [sub_resource type="BoxMesh" id="DoorInsetMesh"]
-size = Vector3(0.82, 1.85, 0.025)
+size = Vector3(1.72, 1.85, 0.025)
 [sub_resource type="BoxMesh" id="JambMesh"]
 size = Vector3(0.12, 2.6, 0.24)
 [sub_resource type="BoxMesh" id="HeaderMesh"]
@@ -17,6 +18,7 @@ size = Vector3(2.2, 0.12, 0.24)
 size = Vector3(0.04, 0.26, 0.055)
 
 [node name="SteelDoorAssembly" type="Node3D"]
+script = ExtResource("3_door_script")
 [node name="JambLeft" type="MeshInstance3D" parent="."]
 position = Vector3(-1.04, 1.3, 0)
 mesh = SubResource("JambMesh")
@@ -32,9 +34,10 @@ material_override = ExtResource("1_metal")
 
 [node name="HingePivot" type="Node3D" parent="."]
 position = Vector3(-1.0, 0, 0)
-rotation = Vector3(0, 0.62, 0)
-[node name="DoorLeaf" type="StaticBody3D" parent="HingePivot"]
-position = Vector3(0.53, 1.16, 0)
+rotation = Vector3(0, 0, 0)
+[node name="DoorLeaf" type="AnimatableBody3D" parent="HingePivot"]
+position = Vector3(1.0, 1.16, 0)
+sync_to_physics = true
 [node name="CollisionShape3D" type="CollisionShape3D" parent="HingePivot/DoorLeaf"]
 shape = SubResource("DoorShape")
 [node name="LeafMesh" type="MeshInstance3D" parent="HingePivot/DoorLeaf"]

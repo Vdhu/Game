@@ -8,6 +8,7 @@ signal reload_requested
 signal nvg_toggle_requested
 signal fire_mode_toggle_requested
 signal weapon_switch_requested
+signal interaction_requested
 
 static var _instance
 
@@ -63,17 +64,18 @@ func _handle_touch(event: InputEventScreenTouch) -> void:
 			"switch_shoulder":
 				shoulder_swap_requested.emit()
 				_touch_roles[event.index] = "button"
-			"ads", "reload", "toggle_nvg", "toggle_fire_mode", "switch_weapon":
+			"ads", "reload", "toggle_nvg", "toggle_fire_mode", "switch_weapon", "interact":
 				var signal_name: String = {
 					"ads": "ads_toggle_requested",
 					"reload": "reload_requested",
 					"toggle_nvg": "nvg_toggle_requested",
 					"toggle_fire_mode": "fire_mode_toggle_requested",
 					"switch_weapon": "weapon_switch_requested",
+					"interact": "interaction_requested",
 				}[action]
 				emit_signal(signal_name)
 				_touch_roles[event.index] = "button"
-			"fire", "crouch", "sprint":
+			"fire", "crouch", "sprint", "slow_walk", "lean_left", "lean_right":
 				_touch_roles[event.index] = "action:%s" % action
 				_press_touch_action(action)
 			_:
@@ -142,6 +144,18 @@ func _button_specs() -> Array[Dictionary]:
 			"radius": 34.0
 		},
 		{
+			"action": "lean_left",
+			"label": "LEAN L",
+			"center": Vector2(size.x * 0.68, size.y * 0.12),
+			"radius": 30.0
+		},
+		{
+			"action": "lean_right",
+			"label": "LEAN R",
+			"center": Vector2(size.x * 0.68, size.y * 0.36),
+			"radius": 30.0
+		},
+		{
 			"action": "switch_weapon",
 			"label": "WEAP",
 			"center": Vector2(size.x * 0.68, size.y * 0.47),
@@ -158,6 +172,18 @@ func _button_specs() -> Array[Dictionary]:
 			"label": "MODE",
 			"center": Vector2(size.x * 0.68, size.y * 0.77),
 			"radius": 34.0
+		},
+		{
+			"action": "interact",
+			"label": "USE",
+			"center": Vector2(size.x * 0.50, size.y * 0.70),
+			"radius": 32.0
+		},
+		{
+			"action": "slow_walk",
+			"label": "SLOW",
+			"center": Vector2(size.x * 0.50, size.y * 0.82),
+			"radius": 30.0
 		},
 		{
 			"action": "toggle_nvg",

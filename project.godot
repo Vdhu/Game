@@ -3,7 +3,7 @@ config_version=5
 
 [application]
 config/name="BREACH: ZERO HOUR"
-run/main_scene="res://scenes/levels/test_range.tscn"
+run/main_scene="res://scenes/levels/last_call_mission.tscn"
 config/features=PackedStringArray("4.2", "GL Compatibility")
 
 [display]
@@ -31,6 +31,8 @@ toggle_fire_mode={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycod
 toggle_nvg={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":78)]}
 switch_weapon={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":50)]}
 inspect_weapon={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":73)]}
+interact={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":70)]}
+slow_walk={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":4194330)]}
 
 [physics]
 3d/default_gravity=9.8

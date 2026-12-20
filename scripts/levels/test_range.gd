@@ -8,6 +8,10 @@ const DESK_SCENE := preload("res://scenes/props/operations_desk.tscn")
 const CRATE_SCENE := preload("res://scenes/props/supply_crate.tscn")
 const DOOR_SCENE := preload("res://scenes/props/steel_door.tscn")
 const SANDBAG_SCENE := preload("res://scenes/props/sandbag_barricade.tscn")
+const MISSION_NPC_SCENE := preload("res://scenes/actors/mission_npc.tscn")
+const MISSION_EVIDENCE_SCENE := preload("res://scenes/props/mission_evidence.tscn")
+const MISSION_HUD_SCENE := preload("res://scenes/ui/mission_hud.tscn")
+const MISSION_DIRECTOR_SCRIPT := preload("res://scripts/missions/mission_director.gd")
 
 var _piece_index := 0
 
@@ -19,6 +23,9 @@ func _ready() -> void:
 	_place_props()
 	_add_wear_and_wayfinding()
 	_build_lighting()
+	_build_residential_furniture()
+	_build_mission_actors()
+	_build_mission_systems()
 
 
 func _build_shell() -> void:
@@ -218,6 +225,66 @@ func _add_pipe(position: Vector3, length: float, along_z: bool) -> void:
 	else:
 		pipe.rotation.z = PI * 0.5
 	add_child(pipe)
+
+
+func _build_residential_furniture() -> void:
+	var wood := _solid_material(Color(0.22, 0.17, 0.11), 0.84)
+	var upholstery := _solid_material(Color(0.16, 0.19, 0.17), 0.94)
+	var ceramic := _solid_material(Color(0.62, 0.58, 0.49), 0.68)
+	# Kitchen/dining room furniture in the west apartment.
+	_add_box("Kitchen worktop", Vector3(-9.0, 0.91, -12.4), Vector3(3.0, 0.12, 0.7), ceramic)
+	_add_box("Kitchen cabinets", Vector3(-9.0, 0.43, -12.4), Vector3(2.9, 0.82, 0.66), wood)
+	_add_box("Dining table", Vector3(-7.8, 0.78, -9.25), Vector3(1.45, 0.12, 0.88), wood)
+	for x in [-8.35, -7.25]:
+		_add_box(
+			"Dining chair seat", Vector3(x, 0.47, -9.25), Vector3(0.38, 0.08, 0.38), upholstery
+		)
+		_add_box(
+			"Dining chair back", Vector3(x, 0.82, -9.48), Vector3(0.38, 0.68, 0.08), upholstery
+		)
+	# Living room dressing. All cover props are static collision bodies and stay off the doorway lane.
+	_add_box("Living room sofa", Vector3(9.4, 0.48, -12.9), Vector3(2.4, 0.82, 0.82), upholstery)
+	_add_box("Sofa back", Vector3(9.4, 0.96, -13.24), Vector3(2.4, 0.65, 0.2), upholstery)
+	_add_box("Coffee table", Vector3(8.0, 0.42, -11.5), Vector3(1.2, 0.12, 0.72), wood)
+	_add_box("Bedroom bed base", Vector3(-8.8, 0.33, 11.4), Vector3(2.0, 0.62, 1.35), wood)
+	_add_box("Bedroom mattress", Vector3(-8.8, 0.69, 11.4), Vector3(1.94, 0.16, 1.3), upholstery)
+	_add_box("Bathroom vanity", Vector3(8.4, 0.48, 11.5), Vector3(1.55, 0.92, 0.62), ceramic)
+	_add_box("Bathroom sink", Vector3(8.4, 0.99, 11.5), Vector3(0.65, 0.12, 0.48), ceramic)
+
+
+func _build_mission_actors() -> void:
+	var suspect := MISSION_NPC_SCENE.instantiate() as CharacterBody3D
+	suspect.name = "Armed suspect"
+	suspect.set("role", "suspect")
+	suspect.set("display_name", "Suspect 01")
+	suspect.position = Vector3(-8.6, 0, -10.4)
+	suspect.rotation.y = PI * 0.5
+	add_child(suspect)
+
+	var civilian := MISSION_NPC_SCENE.instantiate() as CharacterBody3D
+	civilian.name = "Trapped civilian"
+	civilian.set("role", "civilian")
+	civilian.set("display_name", "Resident")
+	civilian.position = Vector3(8.5, 0, -9.8)
+	civilian.rotation.y = -PI * 0.5
+	add_child(civilian)
+
+	var evidence := MISSION_EVIDENCE_SCENE.instantiate() as StaticBody3D
+	evidence.name = "Encrypted phone evidence"
+	evidence.position = Vector3(8.2, 0.98, 2.0)
+	add_child(evidence)
+
+	_add_wall_label("LAST CALL / UNIT 4C", Vector3(0, 3.25, -1.30), 0.004, Vector3(0, PI, 0))
+	_add_wall_label("STAIR B", Vector3(-11.70, 2.42, -3.5), 0.003, Vector3(0, -PI * 0.5, 0))
+	_add_wall_label("FIRE EXIT", Vector3(0, 3.18, 14.78), 0.004)
+
+
+func _build_mission_systems() -> void:
+	var director := Node.new()
+	director.name = "MissionDirector"
+	director.set_script(MISSION_DIRECTOR_SCRIPT)
+	add_child(director)
+	add_child(MISSION_HUD_SCENE.instantiate())
 
 
 func _build_environment() -> void:
