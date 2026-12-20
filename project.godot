@@ -1,0 +1,37 @@
+; BREACH: ZERO HOUR — Godot 4.x
+config_version=5
+
+[application]
+config/name="BREACH: ZERO HOUR"
+run/main_scene="res://scenes/levels/test_range.tscn"
+config/features=PackedStringArray("4.2", "GL Compatibility")
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+
+[input]
+move_forward={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":87)]}
+move_back={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":83)]}
+move_left={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":65)]}
+move_right={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":68)]}
+sprint={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":4194325)]}
+crouch={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":67)]}
+lean_left={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":81)]}
+lean_right={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":69)]}
+toggle_camera={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":86)]}
+switch_shoulder={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":88)]}
+
+[physics]
+3d/default_gravity=9.8
+3d/default_linear_damp=0.0
+common/physics_ticks_per_second=60
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+anti_aliasing/quality/msaa_3d=2
+environment/defaults/default_clear_color=Color(0.035, 0.045, 0.055, 1)
