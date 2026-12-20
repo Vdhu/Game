@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://scripts/weapons/rifle_controller.gd" id="1_controller"]
 [ext_resource type="Material" path="res://resources/materials/dark_metal.tres" id="2_metal"]
@@ -8,6 +8,12 @@
 [ext_resource type="AudioStream" path="res://assets/audio/rifle_shot.wav" id="6_shot"]
 [ext_resource type="AudioStream" path="res://assets/audio/rifle_reload.wav" id="7_reload"]
 [ext_resource type="PackedScene" path="res://scenes/weapons/attachments/red_dot_sight.tscn" id="8_optic"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/attachments/holographic_sight.tscn" id="9_holo"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/attachments/weapon_light.tscn" id="10_light"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/attachments/laser_module.tscn" id="11_laser"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/attachments/suppressor.tscn" id="12_suppressor"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/attachments/foregrip.tscn" id="13_grip"]
+[ext_resource type="AudioStream" path="res://assets/audio/rifle_empty.wav" id="14_empty"]
 
 [sub_resource type="BoxMesh" id="ReceiverMesh"]
 size = Vector3(0.19, 0.14, 0.42)
@@ -113,6 +119,9 @@ material_override = ExtResource("3_polymer")
 [node name="OpticMount" type="Marker3D" parent="."]
 position = Vector3(0, 0.13, -0.055)
 [node name="RedDotOptic" parent="OpticMount" instance=ExtResource("8_optic")]
+[node name="HolographicOpticSlot" type="Marker3D" parent="."]
+position = Vector3(0, 0.13, -0.055)
+# Alternative to RedDotOptic; instance holographic_sight.tscn here when swapping optics.
 
 [node name="MuzzleMount" type="Marker3D" parent="."]
 position = Vector3(0, 0, -1.24)
@@ -122,6 +131,10 @@ position = Vector3(-0.095, 0, -0.4)
 position = Vector3(0.095, 0, -0.4)
 [node name="UnderbarrelMount" type="Marker3D" parent="."]
 position = Vector3(0, -0.085, -0.4)
+[node name="Foregrip" parent="UnderbarrelMount" instance=ExtResource("13_grip")]
+[node name="Flashlight" parent="LeftRailMount" instance=ExtResource("10_light")]
+[node name="Laser" parent="RightRailMount" instance=ExtResource("11_laser")]
+[node name="Suppressor" parent="MuzzleMount" instance=ExtResource("12_suppressor")]
 
 [node name="MuzzleFlash" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0, -1.27)
@@ -142,3 +155,6 @@ volume_db = -5.0
 [node name="ReloadAudio" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("7_reload")
 volume_db = -3.0
+[node name="EmptyAudio" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("14_empty")
+volume_db = -2.0

@@ -26,7 +26,7 @@ func _ready() -> void:
 	_instance = self
 	set_process_input(true)
 	add_to_group("mobile_controls")
-	visible = enabled
+	visible = enabled and (OS.has_feature("android") or OS.has_feature("ios"))
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_process_input(visible)
 	queue_redraw()

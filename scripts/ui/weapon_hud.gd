@@ -2,12 +2,26 @@ extends Control
 
 @onready var ammo_label: Label = $AmmoLabel
 @onready var mode_label: Label = $ModeLabel
+@onready var nvg_label: Label = $NvgLabel
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_connect_weapon.call_deferred()
+	_connect_nvg.call_deferred()
 	queue_redraw()
+
+
+func _connect_nvg() -> void:
+	var overlay := get_tree().get_first_node_in_group("nvg_screen_overlay")
+	if overlay:
+		overlay.mode_changed.connect(_on_nvg_changed)
+		_on_nvg_changed(overlay.is_nvg_active())
+
+
+func _on_nvg_changed(active: bool) -> void:
+	nvg_label.text = "NVG ON" if active else "NVG OFF"
+	nvg_label.visible = active
 
 
 func _connect_weapon() -> void:

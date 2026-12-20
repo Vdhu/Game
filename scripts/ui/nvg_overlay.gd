@@ -28,6 +28,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		toggle_nvg()
 
 
+func is_nvg_active() -> bool:
+	return _active
+
+
 func toggle_nvg() -> void:
 	set_nvg_active(not _active)
 

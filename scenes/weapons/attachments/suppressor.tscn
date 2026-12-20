@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/dark_metal.tres" id="1_metal"]
+
+[sub_resource type="CylinderMesh" id="Body"]
+top_radius = 0.045
+bottom_radius = 0.045
+height = 0.32
+radial_segments = 12
+[node name="Suppressor" type="Node3D"]
+[node name="Can" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, -0.16)
+rotation = Vector3(1.570796, 0, 0)
+mesh = SubResource("Body")
+material_override = ExtResource("1_metal")

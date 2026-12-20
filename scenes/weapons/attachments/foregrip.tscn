@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/black_polymer.tres" id="1_polymer"]
+
+[sub_resource type="BoxMesh" id="Grip"]
+size = Vector3(0.075, 0.16, 0.085)
+[node name="Foregrip" type="Node3D"]
+[node name="GripBody" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.085, 0)
+mesh = SubResource("Grip")
+material_override = ExtResource("1_polymer")

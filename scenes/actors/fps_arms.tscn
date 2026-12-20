@@ -11,23 +11,23 @@ size = Vector3(0.15, 0.14, 0.19)
 [node name="FPSArms" type="Node3D"]
 
 [node name="LeftSleeve" type="MeshInstance3D" parent="."]
-position = Vector3(-0.67, -0.24, 0.18)
-rotation = Vector3(0, -0.25, -0.35)
+position = Vector3(-0.28, -0.34, -0.63)
+rotation = Vector3(0.12, -0.35, -0.58)
 mesh = SubResource("SleeveMesh")
 material_override = ExtResource("1_fabric")
 [node name="LeftGlove" type="MeshInstance3D" parent="."]
-position = Vector3(-0.255, -0.09, -0.11)
-rotation = Vector3(-0.12, 0, 0.16)
+position = Vector3(0.12, -0.24, -1.02)
+rotation = Vector3(-0.18, 0.08, 0.12)
 mesh = SubResource("GloveMesh")
 material_override = ExtResource("2_polymer")
 
 [node name="RightSleeve" type="MeshInstance3D" parent="."]
-position = Vector3(0.64, -0.28, 0.18)
-rotation = Vector3(0, 0.16, 0.38)
+position = Vector3(0.49, -0.34, -0.31)
+rotation = Vector3(-0.1, 0.12, 0.4)
 mesh = SubResource("SleeveMesh")
 material_override = ExtResource("1_fabric")
 [node name="RightGlove" type="MeshInstance3D" parent="."]
-position = Vector3(0.32, -0.13, -0.12)
-rotation = Vector3(0, -0.05, -0.18)
+position = Vector3(0.28, -0.40, -0.62)
+rotation = Vector3(-0.12, 0.04, -0.18)
 mesh = SubResource("GloveMesh")
 material_override = ExtResource("2_polymer")
