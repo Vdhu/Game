@@ -1,6 +1,6 @@
 # BREACH: ZERO HOUR
 
-Native Godot 4.x tactical action project targeting Android (mobile renderer compatibility profile). This repository now contains the first playable foundation: a collision-backed indoor test range, a modular block-built R6 operative, mouse/keyboard locomotion, two camera modes, and an Android touch-control overlay.
+Native Godot 4.x tactical action project targeting Android (mobile renderer compatibility profile). The current visual prototype includes a collision-backed abandoned-building interior with textured tile and concrete surfaces, reusable security doors and furniture props, a detailed modular block-built R6 operative, mouse/keyboard locomotion, FPS/TPS cameras, and an Android touch-control overlay.
 
 ## Open and run
 
@@ -28,9 +28,8 @@ On Android/iOS, touch and drag on the left side creates a virtual stick centered
 - `scripts/ui/` touch input overlay
 - `scripts/systems/` future independent game systems
 - `resources/` shared materials and data resources
-- `assets/` imported model, audio and texture source assets
-- `tests/` automated/static checks
+- `assets/` source audio and generated tileable surface textures
 
 ## Current limits
 
-This is a foundation, not a completed production game. The test range geometry is assembled by a dedicated scene script from reusable primitives; character gait is procedural, not a motion-capture animation set. The TPS view has no camera obstruction spring arm yet. Godot is not installed in the authoring environment, so editor import, runtime play, Android export, and device performance have not been verified here. Please validate by opening the project in Godot 4.2+ before building on it.
+This remains a prototype, not a completed production game. The building shell and dressing are assembled by a focused level script; doors and furniture are reusable collision-backed scenes. Character gait remains procedural rather than a motion-capture animation set. The TPS SpringArm checks world geometry but has not been runtime-validated. Godot is not installed in the authoring environment, so editor import, runtime play, Android export, and device performance have not been verified. Please open the project in Godot 4.2+ and validate on the target device before relying on performance or collision behavior.

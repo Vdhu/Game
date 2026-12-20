@@ -25,10 +25,10 @@ var crouched_height := 1.45
 @onready var tps_arm: SpringArm3D = $YawPivot/PitchPivot/TPSArm
 @onready var body_visual: Node3D = $BodyVisual
 @onready var collision_shape: CollisionShape3D = $CollisionShape3D
-@onready var left_arm: MeshInstance3D = $BodyVisual/LeftArm
-@onready var right_arm: MeshInstance3D = $BodyVisual/RightArm
-@onready var left_leg: MeshInstance3D = $BodyVisual/LeftLeg
-@onready var right_leg: MeshInstance3D = $BodyVisual/RightLeg
+@onready var left_arm: Node3D = $BodyVisual/LeftArmRig
+@onready var right_arm: Node3D = $BodyVisual/RightArmRig
+@onready var left_leg: Node3D = $BodyVisual/LeftLegRig
+@onready var right_leg: Node3D = $BodyVisual/RightLegRig
 
 
 func _ready() -> void:

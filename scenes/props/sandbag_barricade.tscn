@@ -1,0 +1,42 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/sandbag_canvas.tres" id="1_canvas"]
+[ext_resource type="Material" path="res://resources/materials/olive_gear.tres" id="2_seam"]
+
+[sub_resource type="BoxShape3D" id="BarricadeShape"]
+size = Vector3(2.4, 0.94, 0.64)
+[sub_resource type="CapsuleMesh" id="BagMesh"]
+radius = 0.24
+height = 1.0
+radial_segments = 12
+rings = 3
+
+[node name="SandbagBarricade" type="StaticBody3D"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.47, 0)
+shape = SubResource("BarricadeShape")
+[node name="LowerLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-0.72, 0.24, 0)
+rotation = Vector3(0, 0, 1.570796)
+mesh = SubResource("BagMesh")
+material_override = ExtResource("1_canvas")
+[node name="LowerCenter" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.24, 0)
+rotation = Vector3(0, 0, 1.570796)
+mesh = SubResource("BagMesh")
+material_override = ExtResource("1_canvas")
+[node name="LowerRight" type="MeshInstance3D" parent="."]
+position = Vector3(0.72, 0.24, 0)
+rotation = Vector3(0, 0, 1.570796)
+mesh = SubResource("BagMesh")
+material_override = ExtResource("1_canvas")
+[node name="UpperLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-0.36, 0.7, 0)
+rotation = Vector3(0, 0, 1.570796)
+mesh = SubResource("BagMesh")
+material_override = ExtResource("1_canvas")
+[node name="UpperRight" type="MeshInstance3D" parent="."]
+position = Vector3(0.36, 0.7, 0)
+rotation = Vector3(0, 0, 1.570796)
+mesh = SubResource("BagMesh")
+material_override = ExtResource("1_canvas")

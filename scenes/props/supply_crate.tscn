@@ -1,0 +1,33 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Material" path="res://resources/materials/scuffed_wood.tres" id="1_wood"]
+[ext_resource type="Material" path="res://resources/materials/dark_metal.tres" id="2_metal"]
+
+[sub_resource type="BoxShape3D" id="CrateShape"]
+size = Vector3(1.05, 0.72, 0.78)
+[sub_resource type="BoxMesh" id="CrateMesh"]
+size = Vector3(1.05, 0.72, 0.78)
+[sub_resource type="BoxMesh" id="BraceMesh"]
+size = Vector3(0.055, 0.78, 0.06)
+
+[node name="SupplyCrate" type="StaticBody3D"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.36, 0)
+shape = SubResource("CrateShape")
+[node name="CrateBody" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.36, 0)
+mesh = SubResource("CrateMesh")
+material_override = ExtResource("1_wood")
+[node name="FrontReinforcementLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-0.48, 0.36, -0.41)
+mesh = SubResource("BraceMesh")
+material_override = ExtResource("2_metal")
+[node name="FrontReinforcementRight" type="MeshInstance3D" parent="."]
+position = Vector3(0.48, 0.36, -0.41)
+mesh = SubResource("BraceMesh")
+material_override = ExtResource("2_metal")
+[node name="SideReinforcement" type="MeshInstance3D" parent="."]
+position = Vector3(0.55, 0.36, 0)
+rotation = Vector3(0, 0, 1.570796)
+mesh = SubResource("BraceMesh")
+material_override = ExtResource("2_metal")
