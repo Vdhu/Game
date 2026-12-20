@@ -1,0 +1,1 @@
+Reusable gameplay configuration resources (weapon, equipment, mission and tuning data) will live here as typed .tres resources.

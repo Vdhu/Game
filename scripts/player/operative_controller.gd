@@ -1,0 +1,135 @@
+extends CharacterBody3D
+
+const MobileControls = preload("res://scripts/ui/mobile_controls.gd")
+
+@export var walk_speed := 3.2
+@export var sprint_speed := 5.8
+@export var crouch_speed := 1.7
+@export var acceleration := 18.0
+@export var mouse_sensitivity := 0.0025
+@export var is_mobile := false
+
+var camera_mode := 0
+var shoulder_side := 1.0
+var is_crouched := false
+var lean_amount := 0.0
+var pitch := 0.0
+var yaw := 0.0
+var standing_height := 1.82
+var crouched_height := 1.12
+
+@onready var yaw_pivot: Node3D = $YawPivot
+@onready var pitch_pivot: Node3D = $YawPivot/PitchPivot
+@onready var camera_fps: Camera3D = $YawPivot/PitchPivot/FPSCamera
+@onready var camera_tps: Camera3D = $YawPivot/PitchPivot/TPSCamera
+@onready var body_visual: Node3D = $BodyVisual
+@onready var collision_shape: CollisionShape3D = $CollisionShape3D
+@onready var left_arm: MeshInstance3D = $BodyVisual/LeftArm
+@onready var right_arm: MeshInstance3D = $BodyVisual/RightArm
+@onready var left_leg: MeshInstance3D = $BodyVisual/LeftLeg
+@onready var right_leg: MeshInstance3D = $BodyVisual/RightLeg
+
+
+func _ready() -> void:
+	is_mobile = is_mobile or OS.has_feature("android") or OS.has_feature("ios")
+	if not is_mobile:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_update_cameras()
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and not is_mobile:
+		_apply_look(event.relative)
+	elif (
+		event is InputEventScreenDrag
+		and is_mobile
+		and event.position.x > get_viewport().get_visible_rect().size.x * 0.42
+	):
+		_apply_look(event.relative * 0.75)
+	elif event.is_action_pressed("toggle_camera"):
+		camera_mode = 1 - camera_mode
+		_update_cameras()
+	elif event.is_action_pressed("switch_shoulder"):
+		shoulder_side *= -1.0
+		_update_cameras()
+
+
+func _apply_look(relative: Vector2) -> void:
+	yaw -= relative.x * mouse_sensitivity
+	pitch = clampf(pitch - relative.y * mouse_sensitivity, deg_to_rad(-75.0), deg_to_rad(75.0))
+	yaw_pivot.rotation.y = yaw
+	pitch_pivot.rotation.x = pitch
+
+
+func _physics_process(delta: float) -> void:
+	if Input.is_action_just_pressed("crouch"):
+		is_crouched = not is_crouched
+	var lean_target := 0.0
+	if Input.is_action_pressed("lean_left"):
+		lean_target = 1.0
+	elif Input.is_action_pressed("lean_right"):
+		lean_target = -1.0
+	lean_amount = move_toward(lean_amount, lean_target, delta * 4.0)
+	pitch_pivot.rotation.z = lerpf(
+		pitch_pivot.rotation.z, deg_to_rad(lean_amount * 12.0), delta * 8.0
+	)
+	var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	if is_mobile:
+		input_vector = MobileControls.get_move_vector()
+	var basis := yaw_pivot.global_transform.basis
+	var direction := (basis * Vector3(input_vector.x, 0.0, input_vector.y)).normalized()
+	var speed := (
+		crouch_speed
+		if is_crouched
+		else (
+			sprint_speed
+			if Input.is_action_pressed("sprint") and input_vector.y < 0.0
+			else walk_speed
+		)
+	)
+	var desired := direction * speed
+	velocity.x = move_toward(velocity.x, desired.x, acceleration * delta)
+	velocity.z = move_toward(velocity.z, desired.z, acceleration * delta)
+	if not is_on_floor():
+		velocity.y -= 9.8 * delta
+	else:
+		velocity.y = -0.05
+	_update_stance(delta)
+	move_and_slide()
+	_update_pose(input_vector, delta)
+
+
+func _update_stance(delta: float) -> void:
+	var capsule := collision_shape.shape as CapsuleShape3D
+	var target_height := crouched_height if is_crouched else standing_height
+	capsule.height = move_toward(capsule.height, target_height, delta * 3.5)
+	collision_shape.position.y = capsule.height * 0.5 + 0.02
+	yaw_pivot.position.y = lerpf(yaw_pivot.position.y, capsule.height * 0.82, delta * 8.0)
+
+
+func _update_cameras() -> void:
+	camera_fps.current = camera_mode == 0
+	camera_tps.current = camera_mode == 1
+	camera_tps.position.x = 0.85 * shoulder_side
+
+
+func _update_pose(_input_vector: Vector2, delta: float) -> void:
+	var moving := Vector2(velocity.x, velocity.z).length() > 0.15
+	var target_height := 1.29 if not is_crouched else 1.12
+	body_visual.position.y = lerpf(body_visual.position.y, target_height, delta * 10.0)
+	body_visual.visible = camera_mode == 1
+	if moving:
+		var move_dir := Vector3(velocity.x, 0, velocity.z)
+		body_visual.rotation.y = lerp_angle(
+			body_visual.rotation.y, atan2(-move_dir.x, -move_dir.z), delta * 9.0
+		)
+	var gait := (
+		float(Time.get_ticks_msec()) * (0.007 if Input.is_action_pressed("sprint") else 0.0045)
+	)
+	var swing := sin(gait) * (0.52 if moving else 0.0)
+	left_arm.rotation.x = swing
+	right_arm.rotation.x = -swing
+	left_leg.rotation.x = -swing * (0.7 if not is_crouched else 0.3)
+	right_leg.rotation.x = swing * (0.7 if not is_crouched else 0.3)
+	left_arm.rotation.z = lerpf(left_arm.rotation.z, 0.0, delta * 6.0)
+	right_arm.rotation.z = lerpf(right_arm.rotation.z, 0.0, delta * 6.0)
