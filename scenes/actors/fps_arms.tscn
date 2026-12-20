@@ -1,7 +1,8 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Material" path="res://resources/materials/tactical_fabric.tres" id="1_fabric"]
 [ext_resource type="Material" path="res://resources/materials/black_polymer.tres" id="2_polymer"]
+[ext_resource type="Script" path="res://scripts/player/fps_arms.gd" id="3_arms_script"]
 
 [sub_resource type="BoxMesh" id="SleeveMesh"]
 size = Vector3(0.22, 0.22, 0.58)
@@ -9,25 +10,22 @@ size = Vector3(0.22, 0.22, 0.58)
 size = Vector3(0.15, 0.14, 0.19)
 
 [node name="FPSArms" type="Node3D"]
+script = ExtResource("3_arms_script")
 
-[node name="LeftSleeve" type="MeshInstance3D" parent="."]
-position = Vector3(-0.28, -0.34, -0.63)
-rotation = Vector3(0.12, -0.35, -0.58)
+[node name="LeftSleeve" type="Node3D" parent="."]
+[node name="SleeveMesh" type="MeshInstance3D" parent="LeftSleeve"]
 mesh = SubResource("SleeveMesh")
 material_override = ExtResource("1_fabric")
-[node name="LeftGlove" type="MeshInstance3D" parent="."]
-position = Vector3(0.12, -0.24, -1.02)
-rotation = Vector3(-0.18, 0.08, 0.12)
+[node name="LeftGlove" type="Node3D" parent="."]
+[node name="GloveMesh" type="MeshInstance3D" parent="LeftGlove"]
 mesh = SubResource("GloveMesh")
 material_override = ExtResource("2_polymer")
 
-[node name="RightSleeve" type="MeshInstance3D" parent="."]
-position = Vector3(0.49, -0.34, -0.31)
-rotation = Vector3(-0.1, 0.12, 0.4)
+[node name="RightSleeve" type="Node3D" parent="."]
+[node name="SleeveMesh" type="MeshInstance3D" parent="RightSleeve"]
 mesh = SubResource("SleeveMesh")
 material_override = ExtResource("1_fabric")
-[node name="RightGlove" type="MeshInstance3D" parent="."]
-position = Vector3(0.28, -0.40, -0.62)
-rotation = Vector3(-0.12, 0.04, -0.18)
+[node name="RightGlove" type="Node3D" parent="."]
+[node name="GloveMesh" type="MeshInstance3D" parent="RightGlove"]
 mesh = SubResource("GloveMesh")
 material_override = ExtResource("2_polymer")

@@ -29,6 +29,8 @@ aim={"deadzone":0.2,"events":[Object(InputEventMouseButton,"button_index":2)]}
 reload={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":82)]}
 toggle_fire_mode={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":66)]}
 toggle_nvg={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":78)]}
+switch_weapon={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":50)]}
+inspect_weapon={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":73)]}
 
 [physics]
 3d/default_gravity=9.8

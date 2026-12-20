@@ -1,16 +1,24 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Material" path="res://resources/materials/black_polymer.tres" id="1_polymer"]
+[ext_resource type="Material" path="res://resources/materials/laser_beam.tres" id="2_beam"]
 
 [sub_resource type="BoxMesh" id="Housing"]
 size = Vector3(0.065, 0.045, 0.12)
+[sub_resource type="BoxMesh" id="BeamMesh"]
+size = Vector3(0.003, 0.003, 8.0)
+
 [node name="LaserModule" type="Node3D"]
 [node name="Housing" type="MeshInstance3D" parent="."]
 mesh = SubResource("Housing")
 material_override = ExtResource("1_polymer")
+[node name="LaserBeam" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, -4.02)
+mesh = SubResource("BeamMesh")
+material_override = ExtResource("2_beam")
 [node name="Laser" type="SpotLight3D" parent="."]
-position = Vector3(0, 0, -0.07)
-rotation = Vector3(-1.570796, 0, 0)
+position = Vector3(0, -0.025, -0.07)
+rotation = Vector3(0, 0, 0)
 light_color = Color(1, 0.04, 0.03, 1)
 light_energy = 0.35
 spot_range = 8.0

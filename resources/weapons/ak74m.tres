@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1_data"]
+[ext_resource type="AudioStream" path="res://assets/audio/ak74m_shot.wav" id="2_shot"]
+[ext_resource type="AudioStream" path="res://assets/audio/ak74m_reload.wav" id="3_reload"]
+[ext_resource type="AudioStream" path="res://assets/audio/rifle_empty.wav" id="4_empty"]
+
+[resource]
+script = ExtResource("1_data")
+weapon_name = "AK-74M"
+weapon_type = "Assault rifle"
+rounds_per_minute = 600.0
+magazine_capacity = 30
+reserve_ammo = 120
+reload_seconds = 2.35
+hip_spread = 0.007
+ads_spread = 0.0015
+recoil_per_shot = 0.062
+ads_fov = 54.0
+fps_model_path = "res://scenes/weapons/ak74m.tscn"
+tps_model_path = "res://scenes/weapons/ak74m.tscn"
+shot_sound = ExtResource("2_shot")
+reload_sound = ExtResource("3_reload")
+empty_sound = ExtResource("4_empty")

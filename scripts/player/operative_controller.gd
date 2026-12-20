@@ -17,28 +17,42 @@ var pitch := 0.0
 var yaw := 0.0
 var standing_height := 2.2
 var crouched_height := 1.45
+var _left_shoulder_home := Vector3.ZERO
+var _right_shoulder_home := Vector3.ZERO
+var _left_glove_home := Vector3.ZERO
+var _right_glove_home := Vector3.ZERO
+var _recoil_restore_pitch := 0.0
+var _recoil_restore_yaw := 0.0
 
 @onready var yaw_pivot: Node3D = $YawPivot
 @onready var pitch_pivot: Node3D = $YawPivot/PitchPivot
 @onready var camera_fps: Camera3D = $YawPivot/PitchPivot/FPSCamera
 @onready var camera_tps: Camera3D = $YawPivot/PitchPivot/TPSArm/TPSCamera
 @onready var fps_arms: Node3D = $YawPivot/PitchPivot/FPSCamera/FPSArms
-@onready var fps_weapon: Node3D = $YawPivot/PitchPivot/FPSCamera/RifleViewModel
+@onready var fps_weapon: Node3D = $YawPivot/PitchPivot/FPSCamera/WeaponManager
 @onready var tps_arm: SpringArm3D = $YawPivot/PitchPivot/TPSArm
 @onready var body_visual: Node3D = $BodyVisual
 @onready var collision_shape: CollisionShape3D = $CollisionShape3D
 @onready var left_arm: Node3D = $BodyVisual/LeftArmRig
 @onready var right_arm: Node3D = $BodyVisual/RightArmRig
+@onready var left_body_glove: Node3D = $BodyVisual/LeftArmRig/LeftGlove
+@onready var right_body_glove: Node3D = $BodyVisual/RightArmRig/RightGlove
 @onready var left_leg: Node3D = $BodyVisual/LeftLegRig
 @onready var right_leg: Node3D = $BodyVisual/RightLegRig
 
 
 func _ready() -> void:
+	_left_shoulder_home = left_arm.position
+	_right_shoulder_home = right_arm.position
+	_left_glove_home = left_body_glove.position
+	_right_glove_home = right_body_glove.position
 	add_to_group("player")
 	is_mobile = is_mobile or OS.has_feature("android") or OS.has_feature("ios")
 	if not is_mobile:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	tps_arm.add_excluded_object(get_rid())
+	for visual in fps_arms.find_children("*", "VisualInstance3D", true, false):
+		(visual as VisualInstance3D).layers = 2
 	_connect_mobile_controls.call_deferred()
 	_update_cameras()
 
@@ -53,14 +67,12 @@ func _connect_mobile_controls() -> void:
 			var look_handler := Callable(self, "_on_mobile_look")
 			var camera_handler := Callable(self, "_toggle_camera")
 			var shoulder_handler := Callable(self, "_switch_shoulder")
-			if not node.look_dragged.is_connected(look_handler):
-				node.look_dragged.connect(look_handler)
-			if not node.camera_toggle_requested.is_connected(camera_handler):
-				node.camera_toggle_requested.connect(camera_handler)
-			if not node.shoulder_swap_requested.is_connected(shoulder_handler):
-				node.shoulder_swap_requested.connect(shoulder_handler)
-			if not node.look_dragged.is_connected(Callable(self, "_on_mobile_look")):
-				node.look_dragged.connect(Callable(self, "_on_mobile_look"))
+			if not node.is_connected("look_dragged", look_handler):
+				node.connect("look_dragged", look_handler)
+			if not node.is_connected("camera_toggle_requested", camera_handler):
+				node.connect("camera_toggle_requested", camera_handler)
+			if not node.is_connected("shoulder_swap_requested", shoulder_handler):
+				node.connect("shoulder_swap_requested", shoulder_handler)
 			return
 
 
@@ -78,8 +90,12 @@ func _on_mobile_look(relative: Vector2) -> void:
 
 
 func _apply_look(relative: Vector2) -> void:
-	yaw -= relative.x * mouse_sensitivity
-	pitch = clampf(pitch - relative.y * mouse_sensitivity, deg_to_rad(-75.0), deg_to_rad(75.0))
+	var sensitivity := mouse_sensitivity
+	var active_weapon := fps_weapon.call("get_active_weapon") as Node
+	if active_weapon and bool(active_weapon.get("is_aiming")):
+		sensitivity *= 0.68
+	yaw -= relative.x * sensitivity
+	pitch = clampf(pitch - relative.y * sensitivity, deg_to_rad(-75.0), deg_to_rad(75.0))
 	yaw_pivot.rotation.y = yaw
 	pitch_pivot.rotation.x = pitch
 
@@ -94,7 +110,26 @@ func _switch_shoulder() -> void:
 	_update_cameras()
 
 
+func apply_weapon_recoil(pitch_kick: float, yaw_kick: float) -> void:
+	pitch = clampf(pitch + pitch_kick, deg_to_rad(-75.0), deg_to_rad(75.0))
+	yaw += yaw_kick
+	_recoil_restore_pitch += pitch_kick
+	_recoil_restore_yaw += yaw_kick
+	yaw_pivot.rotation.y = yaw
+	pitch_pivot.rotation.x = pitch
+
+
 func _physics_process(delta: float) -> void:
+	var pitch_restore := (
+		signf(_recoil_restore_pitch) * minf(absf(_recoil_restore_pitch), delta * 0.24)
+	)
+	var yaw_restore := signf(_recoil_restore_yaw) * minf(absf(_recoil_restore_yaw), delta * 0.08)
+	pitch -= pitch_restore
+	yaw -= yaw_restore
+	_recoil_restore_pitch -= pitch_restore
+	_recoil_restore_yaw -= yaw_restore
+	yaw_pivot.rotation.y = yaw
+	pitch_pivot.rotation.x = pitch
 	if Input.is_action_just_pressed("crouch"):
 		if is_crouched:
 			if _has_clearance_for(standing_height):
@@ -171,11 +206,32 @@ func _update_stance(delta: float) -> void:
 
 
 func _update_cameras() -> void:
-	camera_fps.current = camera_mode == 0
-	camera_tps.current = camera_mode == 1
-	fps_arms.visible = camera_mode == 0
-	fps_weapon.visible = camera_mode == 0
+	var is_first_person := camera_mode == 0
+	camera_fps.current = is_first_person
+	camera_tps.current = not is_first_person
+	# Keep the two viewmodels in their own render layer; the TPS camera cannot see them.
+	camera_fps.cull_mask = 3
+	camera_tps.cull_mask = 1
+	fps_arms.visible = is_first_person
+	fps_weapon.visible = is_first_person
+	fps_weapon.call("set_tps_visible", not is_first_person)
+	body_visual.visible = not is_first_person
 	tps_arm.position.x = 0.85 * shoulder_side
+
+
+func _pose_body_arm(
+	rig: Node3D, glove: Node3D, shoulder: Vector3, weapon: Node3D, marker_name: String
+) -> void:
+	var marker := weapon.get_node_or_null(marker_name) as Node3D
+	if not marker:
+		return
+	var hand_target := body_visual.to_local(marker.global_position)
+	var span := hand_target - shoulder
+	var arm_length := maxf(span.length(), 0.01)
+	rig.position = shoulder.lerp(hand_target, 0.5)
+	rig.rotation = Quaternion(Vector3.DOWN, span.normalized()).get_euler()
+	rig.scale = Vector3(1.0, arm_length / 0.72, 1.0)
+	glove.position = Vector3(0.0, -0.36, 0.0)
 
 
 func _update_pose(_input_vector: Vector2, delta: float) -> void:
@@ -194,9 +250,24 @@ func _update_pose(_input_vector: Vector2, delta: float) -> void:
 		float(Time.get_ticks_msec()) * (0.007 if Input.is_action_pressed("sprint") else 0.0045)
 	)
 	var swing := sin(gait) * (0.52 if moving else 0.0)
-	left_arm.rotation.x = swing
-	right_arm.rotation.x = -swing
+	var holding_weapon := camera_mode == 1
+	if holding_weapon:
+		var tps_weapon := fps_weapon.call("get_active_tps_weapon") as Node3D
+		if tps_weapon:
+			_pose_body_arm(
+				left_arm, left_body_glove, _left_shoulder_home, tps_weapon, "LeftHandGrip"
+			)
+			_pose_body_arm(
+				right_arm, right_body_glove, _right_shoulder_home, tps_weapon, "RightHandGrip"
+			)
+	else:
+		left_arm.position = _left_shoulder_home
+		right_arm.position = _right_shoulder_home
+		left_arm.scale = Vector3.ONE
+		right_arm.scale = Vector3.ONE
+		left_body_glove.position = _left_glove_home
+		right_body_glove.position = _right_glove_home
+		left_arm.rotation = Vector3(swing, 0.0, 0.0)
+		right_arm.rotation = Vector3(-swing, 0.0, 0.0)
 	left_leg.rotation.x = -swing * (0.7 if not is_crouched else 0.3)
 	right_leg.rotation.x = swing * (0.7 if not is_crouched else 0.3)
-	left_arm.rotation.z = lerpf(left_arm.rotation.z, 0.0, delta * 6.0)
-	right_arm.rotation.z = lerpf(right_arm.rotation.z, 0.0, delta * 6.0)

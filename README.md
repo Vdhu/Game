@@ -16,10 +16,11 @@ Open this folder in Godot 4.2 or later and run `scenes/levels/test_range.tscn` (
 - Left mouse: fire; hold for automatic fire / click for semi-auto
 - Right mouse: toggle ADS; R: reload; B: switch AUTO/SEMI
 - N: toggle night-vision image and flip the helmet device down/up
+- 2: switch AK-74M / M4A1; I: inspect the active weapon
 
 ### Touch controls
 
-On Android/iOS, touch and drag on the left side creates a virtual stick centered at the initial touch point. Dragging on the right side looks around. The right-side CAM, SHOULDER, CROUCH, RUN, ADS, MODE, NVG, RLD and FIRE controls are wired to camera, player, weapon and vision actions. Hold FIRE for automatic shots; tap it for semi-auto fire.
+On Android/iOS, touch and drag on the left side creates a virtual stick centered at the initial touch point. Dragging on the right side looks around. The right-side CAM, SHOULDER, CROUCH, RUN, WEAP, ADS, MODE, NVG, RLD and FIRE controls are wired to camera, player, weapon and vision actions. Hold FIRE for automatic shots; tap it for semi-auto fire.
 
 ## Project structure
 

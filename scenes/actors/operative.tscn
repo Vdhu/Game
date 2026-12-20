@@ -1,4 +1,4 @@
-[gd_scene load_steps=32 format=3]
+[gd_scene load_steps=34 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/operative_controller.gd" id="1_controller"]
 [ext_resource type="Script" path="res://scripts/player/r6_character.gd" id="2_character"]
@@ -10,7 +10,9 @@
 [ext_resource type="Material" path="res://resources/materials/olive_gear.tres" id="8_pouch"]
 [ext_resource type="PackedScene" path="res://scenes/equipment/dual_tube_nvg.tscn" id="9_nvg"]
 [ext_resource type="PackedScene" path="res://scenes/actors/fps_arms.tscn" id="10_fps_arms"]
-[ext_resource type="PackedScene" path="res://scenes/weapons/rifle.tscn" id="11_rifle"]
+[ext_resource type="Script" path="res://scripts/weapons/weapon_manager.gd" id="11_weapon_manager"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/ak74m.tscn" id="12_ak74m"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/m4a1.tscn" id="13_m4a1"]
 
 [sub_resource type="CapsuleShape3D" id="Capsule_player"]
 radius = 0.32
@@ -259,9 +261,13 @@ position = Vector3(0, 1.8, 0)
 [node name="FPSCamera" type="Camera3D" parent="YawPivot/PitchPivot"]
 position = Vector3(0, 0.05, 0)
 fov = 78.0
+cull_mask = 3
 [node name="FPSArms" parent="YawPivot/PitchPivot/FPSCamera" instance=ExtResource("10_fps_arms")]
-[node name="RifleViewModel" parent="YawPivot/PitchPivot/FPSCamera" instance=ExtResource("11_rifle")]
-position = Vector3(0.28, -0.24, -0.72)
+visible = false
+[node name="WeaponManager" type="Node3D" parent="YawPivot/PitchPivot/FPSCamera"]
+visible = false
+script = ExtResource("11_weapon_manager")
+weapon_scenes = Array[PackedScene]([ExtResource("12_ak74m"), ExtResource("13_m4a1")])
 [node name="TPSArm" type="SpringArm3D" parent="YawPivot/PitchPivot"]
 position = Vector3(0, 0.1, 0)
 rotation = Vector3(0, 3.141593, 0)
@@ -272,5 +278,6 @@ collision_mask = 1
 position = Vector3(0, 0, 0)
 rotation = Vector3(0, 3.141593, 0)
 fov = 72.0
+cull_mask = 1
 current = true
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]

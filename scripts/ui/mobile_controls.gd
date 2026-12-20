@@ -7,6 +7,7 @@ signal ads_toggle_requested
 signal reload_requested
 signal nvg_toggle_requested
 signal fire_mode_toggle_requested
+signal weapon_switch_requested
 
 static var _instance
 
@@ -62,12 +63,13 @@ func _handle_touch(event: InputEventScreenTouch) -> void:
 			"switch_shoulder":
 				shoulder_swap_requested.emit()
 				_touch_roles[event.index] = "button"
-			"ads", "reload", "toggle_nvg", "toggle_fire_mode":
+			"ads", "reload", "toggle_nvg", "toggle_fire_mode", "switch_weapon":
 				var signal_name := {
 					"ads": "ads_toggle_requested",
 					"reload": "reload_requested",
 					"toggle_nvg": "nvg_toggle_requested",
 					"toggle_fire_mode": "fire_mode_toggle_requested",
+					"switch_weapon": "weapon_switch_requested",
 				}[action]
 				emit_signal(signal_name)
 				_touch_roles[event.index] = "button"
@@ -138,6 +140,12 @@ func _button_specs() -> Array[Dictionary]:
 			"label": "RUN",
 			"center": Vector2(size.x * 0.88, size.y * 0.57),
 			"radius": 34.0
+		},
+		{
+			"action": "switch_weapon",
+			"label": "WEAP",
+			"center": Vector2(size.x * 0.68, size.y * 0.47),
+			"radius": 32.0
 		},
 		{
 			"action": "ads",
