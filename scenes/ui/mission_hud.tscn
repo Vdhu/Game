@@ -20,6 +20,7 @@ content_margin_bottom = 24.0
 
 [node name="MissionHUD" type="CanvasLayer"]
 layer = 9
+script = ExtResource("1_hud")
 
 [node name="Overlay" type="Control" parent="."]
 layout_mode = 3
@@ -29,7 +30,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("1_hud")
 
 [node name="Objectives" type="Label" parent="Overlay"]
 offset_left = 24.0
