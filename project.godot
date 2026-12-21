@@ -27,6 +27,7 @@ switch_shoulder={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode
 fire={"deadzone":0.2,"events":[Object(InputEventMouseButton,"button_index":1)]}
 aim={"deadzone":0.2,"events":[Object(InputEventMouseButton,"button_index":2)]}
 reload={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":82)]}
+mag_check={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":71)]}
 toggle_fire_mode={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":66)]}
 toggle_nvg={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":78)]}
 switch_weapon={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":50)]}

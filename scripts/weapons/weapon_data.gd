@@ -5,7 +5,7 @@ extends Resource
 @export_enum("Assault rifle", "Submachine gun", "Shotgun") var weapon_type := "Assault rifle"
 @export_range(1.0, 1200.0) var rounds_per_minute := 600.0
 @export_range(1, 100) var magazine_capacity := 30
-@export_range(0, 500) var reserve_ammo := 120
+@export_range(0, 20) var reserve_magazines := 3
 @export_range(0.1, 10.0, 0.05) var reload_seconds := 2.3
 @export_range(0.005, 0.2, 0.001) var hip_spread := 0.006
 @export_range(0.001, 0.05, 0.001) var ads_spread := 0.0015

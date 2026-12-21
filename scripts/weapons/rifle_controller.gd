@@ -1,6 +1,7 @@
 extends Node3D
 
-signal ammo_changed(magazine: int, reserve: int)
+signal ammo_changed(magazine: int, chambered: bool, spare_magazines: int)
+signal mag_check_completed(status: String)
 signal fire_mode_changed(mode: String)
 signal ads_changed(is_aiming: bool)
 signal shot_fired
@@ -18,8 +19,9 @@ const ADS_FOV := 54.0
 
 @export var weapon_data: Resource
 
-var magazine_ammo := MAGAZINE_CAPACITY
-var reserve_ammo := 120
+var magazine_ammo := MAGAZINE_CAPACITY - 1
+var chambered_round := true
+var spare_magazines := 3
 var fire_mode := "AUTO"
 var is_aiming := false
 var is_reloading := false
@@ -48,6 +50,9 @@ var _reload_tween: Tween
 var _inspect_tween: Tween
 var _spare_magazine: Node3D
 var _inspect_blend := 0.0
+var _mag_check_tween: Tween
+var _shot_players: Array[AudioStreamPlayer] = []
+var _shot_player_index := 0
 
 @onready var magazine_mesh: Node3D = $Magazine
 @onready var muzzle_flash: MeshInstance3D = $MuzzleFlash
@@ -55,10 +60,21 @@ var _inspect_blend := 0.0
 @onready var shot_audio: AudioStreamPlayer = $ShotAudio
 @onready var reload_audio: AudioStreamPlayer = $ReloadAudio
 @onready var empty_audio: AudioStreamPlayer = $EmptyAudio
+@onready var mag_check_audio: AudioStreamPlayer = $MagCheckAudio
 
 
 func _ready() -> void:
 	_apply_weapon_data()
+	magazine_ammo = _magazine_capacity - 1
+	chambered_round = true
+	_shot_players.append(shot_audio)
+	for i in 2:
+		var player := AudioStreamPlayer.new()
+		player.name = "ShotAudioPool%d" % i
+		player.stream = shot_audio.stream
+		player.volume_db = shot_audio.volume_db
+		add_child(player)
+		_shot_players.append(player)
 	_camera = _find_parent_camera()
 	if _camera:
 		_default_fov = _camera.fov
@@ -126,7 +142,7 @@ func _apply_weapon_data() -> void:
 		return
 	_magazine_capacity = int(weapon_data.get("magazine_capacity"))
 	magazine_ammo = _magazine_capacity
-	reserve_ammo = int(weapon_data.get("reserve_ammo"))
+	spare_magazines = int(weapon_data.get("reserve_magazines"))
 	_reload_seconds = float(weapon_data.get("reload_seconds"))
 	_fire_interval = 60.0 / maxf(1.0, float(weapon_data.get("rounds_per_minute")))
 	_hip_spread = float(weapon_data.get("hip_spread"))
@@ -165,6 +181,7 @@ func _connect_mobile_controls() -> void:
 		_disconnect_mobile_controls()
 		_connect_control_signal(controls, "ads_toggle_requested", "toggle_ads")
 		_connect_control_signal(controls, "reload_requested", "reload_weapon")
+		_connect_control_signal(controls, "mag_check_requested", "mag_check")
 		_connect_control_signal(controls, "fire_mode_toggle_requested", "toggle_fire_mode")
 		_connected_controls = controls
 		return
@@ -183,6 +200,7 @@ func _disconnect_mobile_controls() -> void:
 	for pair in [
 		["ads_toggle_requested", "toggle_ads"],
 		["reload_requested", "reload_weapon"],
+		["mag_check_requested", "mag_check"],
 		["fire_mode_toggle_requested", "toggle_fire_mode"]
 	]:
 		var callback := Callable(self, pair[1])
@@ -201,6 +219,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		toggle_ads()
 	elif event.is_action_pressed("reload"):
 		reload_weapon()
+	elif event.is_action_pressed("mag_check"):
+		mag_check()
 	elif event.is_action_pressed("toggle_fire_mode"):
 		toggle_fire_mode()
 	elif event.is_action_pressed("inspect_weapon"):
@@ -267,12 +287,15 @@ func _process_fire_input() -> void:
 func _fire_once() -> void:
 	if is_reloading or _fire_cooldown > 0.0:
 		return
-	if magazine_ammo <= 0:
+	if not chambered_round:
 		if not empty_audio.playing:
 			empty_audio.play()
-		_fire_cooldown = _fire_interval
+		_fire_cooldown = maxf(_fire_interval, 0.12)
 		return
-	magazine_ammo -= 1
+	chambered_round = false
+	if magazine_ammo > 0:
+		magazine_ammo -= 1
+		chambered_round = true
 	_fire_cooldown = _fire_interval
 	_recoil_pitch = minf(
 		_recoil_pitch + (float(weapon_data.get("recoil_per_shot")) if weapon_data else 0.06), 0.18
@@ -284,10 +307,10 @@ func _fire_once() -> void:
 			"apply_weapon_recoil", 0.012 if is_aiming else 0.018, randf_range(-0.004, 0.004)
 		)
 	_flash_time = 0.045
-	shot_audio.play()
+	_play_shot_sound()
 	shot_fired.emit()
 	_perform_hitscan()
-	ammo_changed.emit(magazine_ammo, reserve_ammo)
+	_emit_ammo_state()
 
 
 func _perform_hitscan() -> void:
@@ -333,8 +356,59 @@ func toggle_ads() -> void:
 	ads_changed.emit(is_aiming)
 
 
+func mag_check() -> void:
+	if is_reloading or is_aiming or _mag_check_tween and _mag_check_tween.is_running():
+		return
+	mag_check_audio.play()
+	_mag_check_tween = create_tween()
+	_mag_check_tween.set_trans(Tween.TRANS_SINE)
+	_mag_check_tween.set_ease(Tween.EASE_IN_OUT)
+	_mag_check_tween.tween_property(
+		magazine_mesh, "position", _magazine_home + Vector3(0.035, -0.12, 0.08), 0.18
+	)
+	_mag_check_tween.parallel().tween_property(magazine_mesh, "rotation:z", 0.22, 0.18)
+	_mag_check_tween.tween_interval(0.35)
+	_mag_check_tween.tween_property(magazine_mesh, "position", _magazine_home, 0.2)
+	_mag_check_tween.parallel().tween_property(magazine_mesh, "rotation:z", 0.0, 0.2)
+	_mag_check_tween.tween_callback(_report_mag_check)
+
+
+func _report_mag_check() -> void:
+	var rounds := magazine_ammo + (1 if chambered_round else 0)
+	var fullness := float(rounds) / float(_magazine_capacity)
+	var assessment := (
+		"FULL"
+		if fullness >= 0.75
+		else ("~HALF" if fullness >= 0.4 else ("LOW" if rounds > 0 else "EMPTY"))
+	)
+	var chamber_text := "CH 1" if chambered_round else "CH 0"
+	mag_check_completed.emit(
+		(
+			"MAG %s  |  %d/%d + %s  |  %d spare"
+			% [assessment, rounds, _magazine_capacity, chamber_text, spare_magazines]
+		)
+	)
+
+
+func _play_shot_sound() -> void:
+	if _shot_players.is_empty():
+		shot_audio.play()
+		return
+	var player := _shot_players[_shot_player_index]
+	_shot_player_index = (_shot_player_index + 1) % _shot_players.size()
+	player.pitch_scale = randf_range(0.96, 1.04)
+	player.volume_db = randf_range(-5.8, -4.3)
+	player.play()
+
+
+func _emit_ammo_state() -> void:
+	ammo_changed.emit(magazine_ammo, chambered_round, spare_magazines)
+
+
 func reload_weapon() -> void:
-	if is_reloading or magazine_ammo >= _magazine_capacity or reserve_ammo <= 0:
+	if is_reloading or spare_magazines <= 0:
+		return
+	if magazine_ammo >= _magazine_capacity - 1 and chambered_round:
 		return
 	is_reloading = true
 	reload_started.emit()
@@ -347,8 +421,8 @@ func reload_weapon() -> void:
 	)
 	_reload_tween.tween_interval(0.2)
 	_reload_tween.tween_callback(_swap_magazine_mesh)
-	_reload_tween.tween_property(_spare_magazine, "position", _magazine_home, 0.32)
-	_reload_tween.tween_interval(_reload_seconds - 0.8)
+	_reload_tween.tween_callback(_seat_magazine_mesh)
+	_reload_tween.tween_interval(0.32 + maxf(0.0, _reload_seconds - 0.8))
 	_reload_tween.tween_callback(_finish_reload)
 
 
@@ -364,8 +438,8 @@ func play_visual_reload() -> void:
 	)
 	_reload_tween.tween_interval(0.2)
 	_reload_tween.tween_callback(_swap_magazine_mesh)
-	_reload_tween.tween_property(_spare_magazine, "position", _magazine_home, 0.32)
-	_reload_tween.tween_interval(maxf(0.0, _reload_seconds - 0.8))
+	_reload_tween.tween_callback(_seat_magazine_mesh)
+	_reload_tween.tween_interval(0.32 + maxf(0.0, _reload_seconds - 0.8))
 	_reload_tween.tween_callback(func(): is_reloading = false)
 
 
@@ -373,19 +447,28 @@ func _swap_magazine_mesh() -> void:
 	var outgoing := magazine_mesh
 	var incoming := _spare_magazine
 	outgoing.visible = false
-	incoming.position = _magazine_home + Vector3(0.0, -0.22, 0.02)
+	incoming.position = _magazine_home + Vector3(0.0, -0.19, 0.02)
 	incoming.visible = true
 	magazine_mesh = incoming
 	_spare_magazine = outgoing
 
 
+func _seat_magazine_mesh() -> void:
+	var seat_tween := create_tween()
+	seat_tween.set_trans(Tween.TRANS_SINE)
+	seat_tween.set_ease(Tween.EASE_OUT)
+	seat_tween.tween_property(magazine_mesh, "position", _magazine_home, 0.32)
+
+
 func _finish_reload() -> void:
-	var needed := _magazine_capacity - magazine_ammo
-	var loaded := mini(needed, reserve_ammo)
-	magazine_ammo += loaded
-	reserve_ammo -= loaded
+	spare_magazines -= 1
+	if chambered_round:
+		magazine_ammo = _magazine_capacity
+	else:
+		magazine_ammo = _magazine_capacity - 1
+		chambered_round = true
 	is_reloading = false
-	ammo_changed.emit(magazine_ammo, reserve_ammo)
+	_emit_ammo_state()
 	reload_finished.emit()
 
 
@@ -395,7 +478,7 @@ func toggle_fire_mode() -> void:
 
 
 func broadcast_state() -> void:
-	ammo_changed.emit(magazine_ammo, reserve_ammo)
+	_emit_ammo_state()
 	fire_mode_changed.emit(fire_mode)
 	ads_changed.emit(is_aiming)
 	weapon_name_changed.emit(str(weapon_data.get("weapon_name")) if weapon_data else "Rifle")

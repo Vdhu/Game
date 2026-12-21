@@ -7,6 +7,7 @@ var _weapon: Node
 @onready var nvg_label: Label = $NvgLabel
 @onready var weapon_label: Label = $WeaponLabel
 @onready var ads_label: Label = $ADSLabel
+@onready var mag_check_label: Label = $MagCheckLabel
 
 
 func _ready() -> void:
@@ -44,7 +45,11 @@ func _on_weapon_changed(weapon: Node) -> void:
 func _bind_weapon(weapon: Node) -> void:
 	if _weapon and is_instance_valid(_weapon):
 		for signal_name in [
-			"ammo_changed", "fire_mode_changed", "ads_changed", "weapon_name_changed"
+			"ammo_changed",
+			"mag_check_completed",
+			"fire_mode_changed",
+			"ads_changed",
+			"weapon_name_changed"
 		]:
 			var callback := _callback_for(signal_name)
 			if _weapon.has_signal(signal_name) and _weapon.is_connected(signal_name, callback):
@@ -52,7 +57,13 @@ func _bind_weapon(weapon: Node) -> void:
 	_weapon = weapon
 	if not _weapon:
 		return
-	for signal_name in ["ammo_changed", "fire_mode_changed", "ads_changed", "weapon_name_changed"]:
+	for signal_name in [
+		"ammo_changed",
+		"mag_check_completed",
+		"fire_mode_changed",
+		"ads_changed",
+		"weapon_name_changed"
+	]:
 		var callback := _callback_for(signal_name)
 		if _weapon.has_signal(signal_name) and not _weapon.is_connected(signal_name, callback):
 			_weapon.connect(signal_name, callback)
@@ -63,6 +74,8 @@ func _callback_for(signal_name: String) -> Callable:
 	match signal_name:
 		"ammo_changed":
 			return Callable(self, "_on_ammo_changed")
+		"mag_check_completed":
+			return Callable(self, "_on_mag_check_completed")
 		"fire_mode_changed":
 			return Callable(self, "_on_fire_mode_changed")
 		"ads_changed":
@@ -72,8 +85,18 @@ func _callback_for(signal_name: String) -> Callable:
 	return Callable()
 
 
-func _on_ammo_changed(magazine: int, reserve: int) -> void:
-	ammo_label.text = "%02d  /  %03d" % [magazine, reserve]
+func _on_ammo_changed(magazine: int, chambered: bool, spare_mags: int) -> void:
+	ammo_label.text = (
+		"%02d  |  CH %d  |  %d SPARE MAGS" % [magazine, 1 if chambered else 0, spare_mags]
+	)
+
+
+func _on_mag_check_completed(status: String) -> void:
+	mag_check_label.text = status
+	mag_check_label.visible = true
+	var hide_tween := create_tween()
+	hide_tween.tween_interval(2.5)
+	hide_tween.tween_callback(func(): mag_check_label.visible = false)
 
 
 func _on_fire_mode_changed(mode: String) -> void:

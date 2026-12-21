@@ -275,7 +275,6 @@ func _build_mission_actors() -> void:
 	add_child(evidence)
 
 
-
 func _build_mission_systems() -> void:
 	var director := Node.new()
 	director.name = "MissionDirector"

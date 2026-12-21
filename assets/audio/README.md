@@ -1,1 +1,1 @@
-Generated, compact WAV sound effects for the FPS rifle are stored here. Current files are `rifle_shot.wav` and `rifle_reload.wav`.
+Original compact WAV effects for the rifles are stored here. AK-74M and M4A1 use distinct shot and reload files (`ak74m_*`, `m4a1_*`); `rifle_empty.wav` is the dry-fire click, `mag_check.wav` is the magazine handling check, and `weapon_switch.wav` is the switch cue. Shot playback uses a small pitch/level variation pool. Indoor reverb is not configured yet.
