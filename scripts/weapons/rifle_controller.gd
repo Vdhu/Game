@@ -43,7 +43,7 @@ var _magazine_home := Vector3.ZERO
 var _camera: Camera3D
 var _default_fov := 78.0
 var _tps_default_fov := 72.0
-var _ads_position := Vector3(0.0, -0.18, -0.43)
+var _ads_position := Vector3(0.0, -0.13, -0.86)
 var _reload_tween: Tween
 var _inspect_tween: Tween
 var _spare_magazine: Node3D

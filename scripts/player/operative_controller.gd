@@ -60,6 +60,15 @@ func _ready() -> void:
 	tps_arm.add_excluded_object(get_rid())
 	for visual in fps_arms.find_children("*", "VisualInstance3D", true, false):
 		(visual as VisualInstance3D).layers = 2
+	var viewmodel_fill := OmniLight3D.new()
+	viewmodel_fill.name = "ViewmodelFillLight"
+	viewmodel_fill.light_color = Color(0.88, 0.91, 0.84)
+	viewmodel_fill.light_energy = 1.35
+	viewmodel_fill.omni_range = 3.2
+	viewmodel_fill.shadow_enabled = false
+	viewmodel_fill.cull_mask = 2
+	camera_fps.add_child(viewmodel_fill)
+	viewmodel_fill.position = Vector3(0.0, 0.08, -0.25)
 	_connect_mobile_controls.call_deferred()
 	_update_cameras()
 

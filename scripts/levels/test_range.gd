@@ -274,9 +274,6 @@ func _build_mission_actors() -> void:
 	evidence.position = Vector3(8.2, 0.98, 2.0)
 	add_child(evidence)
 
-	_add_wall_label("LAST CALL / UNIT 4C", Vector3(0, 3.25, -1.30), 0.004, Vector3(0, PI, 0))
-	_add_wall_label("STAIR B", Vector3(-11.70, 2.42, -3.5), 0.003, Vector3(0, -PI * 0.5, 0))
-	_add_wall_label("FIRE EXIT", Vector3(0, 3.18, 14.78), 0.004)
 
 
 func _build_mission_systems() -> void:
